@@ -1,0 +1,133 @@
+[
+ {
+  "cc": "ALL",
+  "date": "2026-12-02",
+  "name": "Gold (per ounce)",
+  "src": "USA TODAY",
+  "ts": 1796290000107,
+  "unit": "$",
+  "value": 3630.35,
+  "id": "gold"
+ },
+ {
+  "cc": "IN",
+  "d1": -0.98,
+  "date": "2026-12-01",
+  "name": "Nifty 50",
+  "src": "Business Today",
+  "ts": 1796290000109,
+  "unit": "",
+  "value": 25893.25,
+  "id": "in-nifty"
+ },
+ {
+  "cc": "IN",
+  "d1": -0.96,
+  "date": "2026-12-01",
+  "name": "Nifty Bank",
+  "src": "HDFC Sky",
+  "ts": 1796290000110,
+  "unit": "",
+  "value": 64168.05,
+  "id": "in-niftybank"
+ },
+ {
+  "cc": "IN",
+  "d1": -0.45,
+  "date": "2026-12-01",
+  "name": "Nifty IT",
+  "src": "HDFC Sky",
+  "ts": 1796290000111,
+  "unit": "",
+  "value": 33293.75,
+  "id": "in-niftyit"
+ },
+ {
+  "cc": "IN",
+  "d1": -0.63,
+  "date": "2026-12-01",
+  "name": "Sensex",
+  "src": "Business Today",
+  "ts": 1796290000108,
+  "unit": "",
+  "value": 84483.08,
+  "id": "in-sensex"
+ },
+ {
+  "cc": "JP",
+  "d1": 0.17,
+  "date": "2026-12-01",
+  "name": "Nikkei 225 (Dec 1 open)",
+  "src": "Bernama; 24/7 Wall St.",
+  "ts": 1796290000112,
+  "unit": "",
+  "value": "above 60,000",
+  "id": "jp-nikkei"
+ },
+ {
+  "cc": "ALL",
+  "d1": 4.81,
+  "date": "2026-12-01",
+  "name": "Brent crude",
+  "src": "Dow Jones Newswires",
+  "ts": 1796290000106,
+  "unit": "$",
+  "value": 94.79,
+  "id": "oil-brent"
+ },
+ {
+  "cc": "ALL",
+  "date": "2026-12-01",
+  "name": "US 10-year yield",
+  "src": "24/7 Wall St.",
+  "ts": 1796290000104,
+  "unit": "%",
+  "value": 4.94,
+  "id": "us-10y"
+ },
+ {
+  "cc": "ALL",
+  "date": "2026-12-01",
+  "name": "US 2-year yield",
+  "src": "24/7 Wall St.",
+  "ts": 1796290000105,
+  "unit": "%",
+  "value": 4.69,
+  "id": "us-2y"
+ },
+ {
+  "cc": "ALL",
+  "d1": 0.1,
+  "date": "2026-11-30",
+  "name": "Dow Jones",
+  "src": "Reuters",
+  "ts": 1796290000103,
+  "unit": "",
+  "value": 50823.73,
+  "id": "us-dow"
+ },
+ {
+  "cc": "ALL",
+  "d1": 1.45,
+  "date": "2026-11-30",
+  "m1": -3.8,
+  "name": "Nasdaq",
+  "src": "Reuters; RTHK",
+  "ts": 1796290000102,
+  "unit": "",
+  "value": 24479.21,
+  "id": "us-nasdaq"
+ },
+ {
+  "cc": "ALL",
+  "d1": 0.65,
+  "date": "2026-11-30",
+  "m1": -3.1,
+  "name": "S&P 500",
+  "src": "Reuters; RTHK",
+  "ts": 1796290000101,
+  "unit": "",
+  "value": 7344.73,
+  "id": "us-sp500"
+ }
+]

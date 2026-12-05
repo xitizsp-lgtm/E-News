@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World E-Newspaper</title>
+<style>
+:root{--bg:#e9e7e0;--paper:#f7f6f1;--ink:#1c1c1c;--mute:#5d5d58;--rule:#1c1c1c;--red:#b3201f;--blue:#1f3f7a;--ok:#1d7a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--paper:#1e1e1c;--ink:#ecebe5;--mute:#a3a29b;--rule:#ecebe5;--red:#ef6a68;--blue:#8fb0ee;--ok:#5fd18a}}
+:root[data-theme="dark"]{--bg:#141413;--paper:#1e1e1c;--ink:#ecebe5;--mute:#a3a29b;--rule:#ecebe5;--red:#ef6a68;--blue:#8fb0ee;--ok:#5fd18a}
+html{scroll-padding-top:env(safe-area-inset-top,0px);font-size:16px}
+@media(min-width:1500px){html{font-size:20px}}@media(min-width:2200px){html{font-size:26px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 Georgia,"Noto Serif","Hiragino Mincho ProN","Yu Mincho",serif}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sans,.bar,.meta,.tag,button,.policy,.card{font-family:system-ui,sans-serif}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--ink);color:var(--paper);font-size:.9rem}
+.bar select,.bar button{background:var(--paper);color:var(--ink);border:0;border-radius:4px;padding:6px 10px}
+.bar button.on{outline:2px solid var(--red)}.sp{flex:1}
+.wrap{max-width:1200px;margin:14px auto;padding:0 10px}
+.sheet{background:var(--paper);padding:18px 20px;border:1px solid var(--rule)}
+.meta{font-size:.78rem;color:var(--mute)}.tag{display:inline-block;border:1px solid var(--mute);padding:0 6px;margin-right:6px;font-size:.7rem;color:var(--mute)}
+.tbtn{margin-top:6px;background:none;border:1px solid var(--ink);border-radius:3px;padding:3px 10px;font-size:.8rem}
+.note{font-size:.78rem;color:var(--blue);margin-top:4px}
+.by{font-size:.8rem;color:var(--mute);border-top:1px solid var(--mute);margin-top:8px;padding-top:4px;font-family:system-ui,sans-serif}
+.img{height:130px;border-radius:2px;overflow:hidden;margin-bottom:8px;background:hsl(var(--h) 45% 40%)}.img svg,.img img{width:100%;height:100%;display:block;object-fit:cover}
+.mast{text-align:center;border-bottom:3px double var(--rule);padding-bottom:8px;margin-bottom:10px}
+.mast h1{margin:0;font:900 clamp(2rem,7vw,4rem)/1.05 Georgia,"Hiragino Mincho ProN","Yu Mincho",serif}
+.sh{font:800 1.1rem system-ui,sans-serif;color:var(--red);border-bottom:2px solid var(--rule);margin:18px 0 8px;padding-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0}
+.grid>.art{padding:0 14px 14px;border-left:1px solid var(--mute)}.grid>.art:first-child{border-left:0;padding-left:0}
+.art h3{font:700 1.2rem/1.25 Georgia,"Hiragino Mincho ProN",serif;margin:0 0 6px}.art p{margin:0 0 6px}
+.tribute{border:2px solid var(--rule);padding:14px;margin-bottom:6px;background:linear-gradient(var(--paper),var(--paper));outline:6px double var(--mute);outline-offset:-10px}
+.tribute h2{font:900 clamp(1.5rem,4vw,2.4rem)/1.1 Georgia,serif;margin:6px 0}
+.tribute ul{margin:4px 0 8px 18px;padding:0}
+.jp .cols{direction:rtl;display:flex;overflow-x:auto;border:1px solid var(--rule);padding:8px}
+.jp .art{direction:ltr;writing-mode:vertical-rl;height:340px;flex:none;width:auto;max-width:300px;padding:0 12px;border-left:1px solid var(--rule);overflow:hidden}
+.jp .art h3{margin:0 0 0 12px;font-size:1.5rem}.jp .art .img{writing-mode:horizontal-tb;width:110px;height:100%;margin:0 0 0 10px}
+.jp .by,.jp .meta,.jp .tbtn,.jp .note{writing-mode:horizontal-tb}
+.jp .tribute{writing-mode:horizontal-tb}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{border:1px solid var(--mute);padding:8px;text-align:center}.tile b{display:block;font-size:1.6rem}
+.card{max-width:460px;margin:40px auto;background:var(--paper);border:1px solid var(--rule);padding:22px}
+.card h2{margin:0 0 10px;font:700 1.4rem Georgia,serif}.card label{display:block;margin:10px 0 4px;font-size:.9rem}
+.card input,.card select,.card textarea,.fb textarea,.fb input{width:100%;padding:8px;border:1px solid var(--mute);background:var(--bg);border-radius:4px}
+.go{margin-top:12px;padding:9px 16px;background:var(--ink);color:var(--paper);border:0;border-radius:4px}
+.policy{margin-top:14px;font-size:.78rem;color:var(--mute);border-top:1px solid var(--rule);padding-top:8px}
+.fb{max-width:640px}.q{border:1px solid var(--mute);padding:10px;margin:8px 0;background:var(--bg);font-family:system-ui,sans-serif}
+.gm{display:flex;flex-wrap:wrap;gap:24px}.sd{border-collapse:collapse}.sd td{border:1px solid var(--mute);padding:0}
+.sd td:nth-child(3n){border-right:2px solid var(--ink)}.sd tr:nth-child(3n) td{border-bottom:2px solid var(--ink)}
+.sd input{width:2.1rem;height:2.1rem;text-align:center;border:0;background:transparent;font-size:1.1rem;padding:0}
+.sd input[readonly]{font-weight:800;background:var(--bg)}.sd input.bad{background:#e8a0a0;color:#000}.sd input.good{background:#a8dbb5;color:#000}
+.mz{display:inline-grid;border:2px solid var(--ink)}.mz div{width:var(--cs,1.6rem);height:var(--cs,1.6rem);border:0 solid var(--ink);display:grid;place-items:center;font-size:calc(var(--cs,1.6rem)*.7);line-height:1}.mz div.fg{background:#111}.mzw{max-width:100%;overflow:auto;padding:2px}
+.pad button{width:2.6rem;height:2.6rem;margin:2px;border:1px solid var(--ink);background:var(--bg);border-radius:6px}
+.cw{border-collapse:collapse}.cw td{width:2.1rem;height:2.1rem;border:1px solid var(--mute);padding:0;position:relative}.cw td i{position:absolute;top:0;left:2px;font:normal .6rem system-ui,sans-serif;color:var(--mute);pointer-events:none}.cww{max-width:100%;overflow:auto}.cw td.x{background:var(--ink)}
+.cw input{width:100%;height:100%;border:0;text-align:center;text-transform:uppercase;background:transparent;font-size:1.1rem;padding:0}.cw input.good{background:#a8dbb5;color:#000}.cw input.bad{background:#e8a0a0;color:#000}
+.jp .art.hz{writing-mode:horizontal-tb;width:250px;height:auto;max-height:360px;overflow:auto}.jp .art.hz .img{width:100%;height:100px;margin:0 0 8px}.jp .art.hz h3{margin:0 0 6px}
+@media print{html:root,html:root[data-theme="dark"]{--bg:#fff;--paper:#fff;--ink:#000;--mute:#444;--rule:#000;--red:#a00;--blue:#003}.bar,.noprint,.go,.tbtn,.sp{display:none!important}body{background:#fff;color:#000;font-size:11pt}.wrap{max-width:none;margin:0;padding:0}.sheet{border:0;padding:0}.art,.tribute,.tile{break-inside:avoid}.sh{break-after:avoid}.jp .cols{overflow:visible;flex-wrap:wrap}.img{height:90px}@page{size:A3;margin:10mm}}
+.art ul{margin:2px 0 8px 1.1rem;padding:0}.art li{margin:0 0 3px}.art h4{margin:8px 0 2px;font:700 .85rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.pdfmode .jp .cols{overflow:visible;flex-wrap:wrap}.pdfmode .noprint,.pdfmode .tbtn{display:none}
+.mast .meta{margin-top:3px;font-size:.78rem}
+.rtl{direction:rtl}
+@media(max-width:640px){.grid>.art{border-left:0;padding:0 0 12px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var LCODES="en hi ja es fr de pt it nl sv da no fi pl cs sk sl hr sr bs bg ro hu el tr ru uk be lt lv et ar he fa ur ps zh ko vi th id ms fil bn ta te mr gu kn ml pa ne si my km lo mn kk uz az ka hy sq mk is ga cy ca eu gl mt af sw am yo zu ha so ig mg ht ky tg tk".split(" ");
+var LANGS={};LCODES.forEach(function(l){var a,e;try{a=new Intl.DisplayNames([l],{type:"language"}).of(l);}catch(x){}try{e=new Intl.DisplayNames(["en"],{type:"language"}).of(l);}catch(x){}LANGS[l]=(a&&a!==l?a:(e||l))+(e&&a&&e!==a&&a!==l?" ("+e+")":"");});
+var COUNTRIES={IN:{n:{en:"India",hi:"भारत",ja:"インド"},lang:"en",paper:"The Daily Chronicle",cities:["Delhi","Mumbai"],mk:["Sensex","Nifty 50"]},
+               JP:{n:{en:"Japan",hi:"जापान",ja:"日本"},lang:"ja",paper:"日刊サンプル新聞",cities:["Tokyo","Osaka"],mk:["Nikkei 225","TOPIX"]}};
+var CODES="AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
+/* Small countries share a neighbour's edition and also get their own local slot. Edit freely. */
+var PARENT={VA:"IT",SM:"IT",MC:"FR",LI:"CH",AD:"ES",NR:"AU",TV:"AU",KI:"AU",PW:"US",MH:"US",FM:"US",WS:"NZ",TO:"NZ",AG:"JM",BB:"JM",DM:"JM",GD:"JM",KN:"JM",LC:"JM",VC:"JM"};
+var RTL="SA AE EG IQ JO KW LB LY MA DZ TN OM QA BH SY YE SD PS IR IL PK AF".split(" ");
+var REG={},TC={},VIS=[],UIX={};try{UIX=JSON.parse(localStorage.getItem("uix3")||"{}");var _t=JSON.parse(localStorage.getItem("tc3")||"{}");Object.keys(_t).forEach(function(k){TC[k]=_t[k]});}catch(e){}
+/* ---- illustrations (inline SVG, always work; real photos come from the owner's uploads) ---- */
+function svgWrap(inner){return'<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="100" style="fill:hsl(var(--h) 48% 36%)"/><circle cx="175" cy="-8" r="72" style="fill:hsl(calc(var(--h) + 40) 55% 52%)" opacity=".55"/>'+inner+'</svg>';}
+var ART=(function(){var a={},i,s;
+ a.tribute=svgWrap('<rect x="92" y="40" width="16" height="42" rx="2" fill="#fff" opacity=".9"/><ellipse cx="100" cy="30" rx="7" ry="12" fill="#ffd36b"/><rect x="70" y="82" width="60" height="5" rx="2" fill="#fff" opacity=".6"/>');
+ a.tech=svgWrap('<rect x="70" y="25" width="60" height="50" rx="5" fill="#fff" opacity=".92"/><rect x="85" y="40" width="30" height="20" rx="2" style="fill:hsl(var(--h) 48% 30%)"/><path d="M80 25v-10M100 25v-10M120 25v-10M80 75v10M100 75v10M120 75v10M70 40h-10M70 60h-10M130 40h10M130 60h10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>');
+ s="";for(i=0;i<32;i++){var cx=i%8,cy=Math.floor(i/8);s+='<rect x="'+(52+cx*12+(cy%2?0:0))+'" y="'+(20+cy*14)+'" width="12" height="14" fill="#fff" opacity="'+(((cx+cy)%2)?".25":".85")+'"/>';}
+ a.sports=svgWrap(s+'<circle cx="148" cy="62" r="12" fill="#ffd36b"/>');
+ s="";for(i=0;i<6;i++)s+='<rect x="'+(56+i*15)+'" y="24" width="8" height="6" rx="1" style="fill:hsl(var(--h) 48% 30%)"/><rect x="'+(56+i*15)+'" y="70" width="8" height="6" rx="1" style="fill:hsl(var(--h) 48% 30%)"/>';
+ a.movies=svgWrap('<rect x="50" y="20" width="100" height="60" rx="4" fill="#fff" opacity=".92"/>'+s+'<path d="M92 38l24 12-24 12z" style="fill:hsl(var(--h) 48% 30%)"/>');
+ a.gov=svgWrap('<path d="M60 40l40-22 40 22z" fill="#fff" opacity=".92"/><g fill="#fff" opacity=".85"><rect x="68" y="42" width="10" height="32"/><rect x="88" y="42" width="10" height="32"/><rect x="108" y="42" width="10" height="32"/><rect x="128" y="42" width="10" height="32"/></g><rect x="58" y="76" width="84" height="7" fill="#fff"/>');
+ a.health=svgWrap('<rect x="88" y="20" width="24" height="60" rx="4" fill="#fff" opacity=".93"/><rect x="70" y="38" width="60" height="24" rx="4" fill="#fff" opacity=".93"/>');
+ a.fin=svgWrap('<g fill="#fff" opacity=".55"><rect x="60" y="55" width="14" height="25"/><rect x="82" y="45" width="14" height="35"/><rect x="104" y="50" width="14" height="30"/><rect x="126" y="30" width="14" height="50"/></g><path d="M58 60l26-14 22 6 36-26" stroke="#fff" stroke-width="3" fill="none"/>');
+ a.sci=svgWrap('<g fill="none" stroke="#fff" stroke-width="3" opacity=".92"><ellipse cx="100" cy="50" rx="42" ry="14"/><ellipse cx="100" cy="50" rx="42" ry="14" transform="rotate(60 100 50)"/><ellipse cx="100" cy="50" rx="42" ry="14" transform="rotate(120 100 50)"/></g><circle cx="100" cy="50" r="6" fill="#fff"/>');
+ a.wx=svgWrap('<circle cx="84" cy="38" r="16" fill="#ffd36b"/><g fill="#fff" opacity=".95"><circle cx="100" cy="58" r="14"/><circle cx="120" cy="55" r="17"/><circle cx="140" cy="60" r="12"/><rect x="100" y="58" width="40" height="14"/></g>');
+ a.food=svgWrap('<path d="M65 52h70a35 30 0 0 1-70 0z" fill="#fff" opacity=".93"/><path d="M85 40q-6-8 0-16M100 40q-6-8 0-16M115 40q-6-8 0-16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>');
+ return a;})();
+function imgIn(a,sec){if(a&&a.img)return'<img src="'+esc(a.img)+'" alt="" loading="lazy">';return ART[sec]||ART.tech;}
+/* ---- translate the whole page in one go ---- */
+function itemLang(a){var E=COUNTRIES[st.country].lang;return a.h[E]?E:(a.h.en?"en":Object.keys(a.h)[0]);}
+function srcOf(a){var L=itemLang(a),ps=a.ps?(a.ps[L]||a.ps.en||a.ps[Object.keys(a.ps)[0]]):[UI[L].ph];return{id:a.id,h:a.h[L],ps:ps};}
+function trBar(cc){VIS=[];var U=UI[st.lang];return'<div style="margin:0 0 8px"><button class="tbtn" id="trall">'+(Object.keys(st.tr).length?U.orig:U.tr)+' · '+esc(LANGS[st.lang])+'</button></div>';}
+function translateAll(){
+ if(Object.keys(st.tr).length){st.tr={};render();return;}
+ var items=VIS.concat([TRIB]),need=[];
+ items.forEach(function(a){if(itemLang(a)===st.lang)return;st.tr[a.id]=1;if(a.h[st.lang])return;if(!TC[a.id+"|"+st.lang])need.push(a);});
+ if(!need.length){render();return;}
+ cap("sample").then(function(sm){if(!sm){st.tr={};alert("Translation is not available here.");return;}
+  var payload=need.map(srcOf);
+  return sm.json("Translate every h and ps string into "+LANGS[st.lang]+". Return ONLY a JSON array with the same ids, same order, same shape {id,h,ps:[...]}.\n"+JSON.stringify(payload)).then(function(r){
+   (Array.isArray(r)?r:[]).forEach(function(o){if(o&&o.id)TC[o.id+"|"+st.lang]={h:String(o.h||""),ps:(o.ps||[]).map(String)};});render();});}).catch(function(){st.tr={};render();alert("Translation failed. Please try again.");});}
+/* ---- weather by region (°C) with city search ---- */
+function dayAgo(n){return new Date(Date.now()-n*864e5).toLocaleDateString("en-CA");}
+function wxHTML(cc){var c=COUNTRIES[cc];return'<div class="sans"><p class="meta">All temperatures in °C. Weather differs across a country, so it is listed by state or region, and by city where available. Type a city to look it up.</p><input id="wxq" placeholder="'+esc(c.n[st.lang])+': city or region" aria-label="City or region" style="width:100%;max-width:420px;padding:8px;border:1px solid var(--mute);background:var(--bg);border-radius:4px;margin-bottom:8px"><div id="wxbox">'+wxList(cc,"")+'</div></div>';}
+function wxList(cc,q){var d=dayAgo(1),l=(st.weather||[]).filter(function(w){return(w.cc===cc||w.cc===ed(cc))&&w.date>=d});q=q.trim().toLowerCase();
+ if(q)l=l.filter(function(w){return((w.city||"")+" "+(w.region||"")).toLowerCase().indexOf(q)>-1});
+ if(!l.length)return'<p class="meta">'+(q?'No forecast for “'+esc(q)+'” yet. The editor can add it, or a weather feed can be connected.':'No weather has been added for this country today. Live temperatures need a weather feed or the editor.')+'</p>';
+ return'<div class="tiles">'+l.map(function(w){return'<div class="tile">'+esc(w.region)+(w.city?' · '+esc(w.city):'')+'<b>'+esc(w.t)+'°C</b><span class="meta">'+esc(w.c)+' · '+esc(w.src)+' · '+esc(w.date)+'</span></div>'}).join("")+'</div>';}
+function wxBind(){var q=document.getElementById("wxq");if(q)q.oninput=function(){document.getElementById("wxbox").innerHTML=wxList(st.country,q.value);};}
+function weatherForm(){return'<h2 class="sh">Owner panel: add weather (°C)</h2><div class="fb sans"><label>Date * (YYYY-MM-DD)<input id="wd" value="'+new Date().toLocaleDateString("en-CA")+'"></label><label>Country *<select id="wc">'+cOpts()+'</select></label><label>State or region *<input id="wr" maxlength="60"></label><label>City (optional)<input id="wt" maxlength="60"></label><label>Temperature in °C *<input id="wv" type="number" step="0.1"></label><label>Conditions *<input id="wo" maxlength="60" placeholder="Partly cloudy"></label><label>Forecast source *<input id="ws" maxlength="80" placeholder="National weather service"></label><button class="go" id="wbtn">Add weather</button><p id="wmsg" class="meta"></p></div>';}
+function wxFormBind(){document.getElementById("wbtn").onclick=function(){var g=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("wmsg"),v=parseFloat(g("wv"));
+ if(!g("wr")||isNaN(v)||!g("wo")||!g("ws")||g("wd").length!==10){m.textContent="Please fill every * field.";return;}
+ cap("db").then(function(db){if(!db){m.textContent="Not available.";return;}return db.collection("weather").add({date:g("wd"),cc:g("wc"),region:g("wr"),city:g("wt"),t:v,c:g("wo"),src:g("ws"),ts:Date.now()}).then(function(){m.textContent="Added.";});}).catch(function(){m.textContent="Could not add.";});};}
+
+var DN={};["en","hi","ja"].forEach(function(l){try{DN[l]=new Intl.DisplayNames([l],{type:"region"});}catch(e){}});
+CODES.forEach(function(cc){if(COUNTRIES[cc])return;var n={};["en","hi","ja"].forEach(function(l){var v;try{v=DN[l].of(cc);}catch(e){}n[l]=v&&v!==cc?v:cc;});COUNTRIES[cc]={n:n,lang:"en",paper:n.en+" Daily",cities:[n.en],mk:["Local index","S&P 500"]};});
+function ed(cc){return PARENT[cc]||cc;}
+var EDMAP={};"AD:ca AE:ar AF:ps AL:sq AM:hy AO:pt AR:es AT:de AZ:az BA:bs BD:bn BE:nl BF:fr BG:bg BH:ar BI:fr BJ:fr BN:ms BO:es BR:pt BY:ru CD:fr CF:fr CG:fr CH:de CI:fr CL:es CM:fr CN:zh CO:es CR:es CU:es CV:pt CY:el CZ:cs DE:de DJ:fr DK:da DO:es DZ:ar EC:es EE:et EG:ar ES:es ET:am FI:fi FR:fr GA:fr GE:ka GN:fr GQ:es GR:el GT:es GW:pt HN:es HR:hr HT:ht HU:hu ID:id IL:he IQ:ar IR:fa IS:is IT:it JO:ar JP:ja KG:ky KH:km KM:ar KP:ko KR:ko KW:ar KZ:kk LA:lo LB:ar LI:de LK:si LT:lt LU:fr LV:lv LY:ar MA:ar MC:fr MD:ro ME:sr MG:fr MK:mk ML:fr MM:my MN:mn MR:ar MX:es MY:ms MZ:pt NE:fr NI:es NL:nl NO:no NP:ne OM:ar PA:es PE:es PH:fil PK:ur PL:pl PS:ar PT:pt PY:es QA:ar RO:ro RS:sr RU:ru SA:ar SD:ar SE:sv SI:sl SK:sk SM:it SN:fr SO:so SR:nl ST:pt SV:es SY:ar TD:fr TG:fr TH:th TJ:tg TL:pt TM:tk TN:ar TR:tr TW:zh TZ:sw UA:uk UY:es UZ:uz VA:it VE:es VN:vi XK:sq YE:ar".split(" ").forEach(function(p){EDMAP[p.slice(0,2)]=p.slice(3)});
+var RTLL=["ar","he","fa","ur","ps"],DNC={};
+function nmOf(cc,l){var v;try{DNC[l]=DNC[l]||new Intl.DisplayNames([l],{type:"region"});v=DNC[l].of(cc);if(v&&v!==cc)return v;}catch(e){}try{DNC.en=DNC.en||new Intl.DisplayNames(["en"],{type:"region"});return DNC.en.of(cc)||cc;}catch(e){return cc;}}
+CODES.forEach(function(cc){var C=COUNTRIES[cc];C.lang=EDMAP[cc]||"en";C.n=new Proxy({},{get:function(t,l){if(typeof l!=="string")return;return nmOf(cc,l);}});});
+COUNTRIES.IN.lang="en";COUNTRIES.JP.lang="ja";
+function cutDay(){return new Date(Date.now()-3*864e5).toLocaleDateString("en-CA");}
+function cOpts(){return Object.keys(COUNTRIES).sort(function(a,b){return COUNTRIES[a].n[st.lang].localeCompare(COUNTRIES[b].n[st.lang],st.lang)}).map(function(k){return'<option value="'+k+'"'+(k===st.country?" selected":"")+'>'+esc(COUNTRIES[k].n[st.lang])+'</option>'}).join("");}
+/* Real stories for this country/section first; otherwise labelled placeholders (world slot + country slot + parent slot). */
+function slotsFor(k,cc){var real=(st.stories||[]).filter(function(s){return s.sec===k&&allowed(s)&&s.date>=cutDay()&&(s.cc==="ALL"||s.cc===cc||s.cc===ed(cc))});
+ var out;
+ if(real.length)out=real;
+ else{var g=ARTS.filter(function(a){return a.sec===k&&a.sc==="G"}).slice(0,1);
+  var loc=[cc].concat(ed(cc)!==cc?[ed(cc)]:[]).map(function(x){var n=COUNTRIES[x].n;return P("loc_"+x+"_"+k,x,k,"Sample: "+n.en+" "+SEC[k].en+" story slot","サンプル:"+n.ja+"の"+SEC[k].ja+"記事枠")});
+  out=loc.concat(g);}
+ out.forEach(function(a){REG[a.id]=a;VIS.push(a)});return out;}
+function storyForm(){var t=new Date().toLocaleDateString("en-CA");
+ return '<h2 class="sh">Owner panel: add today’s story</h2><div class="fb sans"><p class="meta">Write in your own words, or paste only text you are licensed to use. Never paste a full article without permission. Fields marked * are needed.</p>'+
+ '<label>Date * (YYYY-MM-DD)<input id="sd" value="'+t+'"></label><label>Country *<select id="sc"><option value="ALL">All countries</option>'+cOpts()+'</select></label>'+
+ '<label>Section *<select id="ss">'+ORDER.filter(function(k){return k!=="tribute"}).map(function(k){return'<option value="'+k+'">'+SEC[k].en+'</option>'}).join("")+'</select></label>'+
+ '<label>Language of the text *<select id="sl">'+["en","hi","ja","fr","es","pt","de","ar","zh","ko","ru","id"].map(function(l){return'<option>'+l+'</option>'}).join("")+'</select></label>'+
+ '<label>Headline *<input id="sh" maxlength="160"></label><label>Short summary, your own words *<textarea id="sb" rows="4" maxlength="900"></textarea></label>'+
+ '<label>Author *<input id="sa" maxlength="80"></label><label>News company *<input id="sp" maxlength="80"></label><label>Link to the original (https)<input id="su"></label>'+
+ '<label>Photo (optional). Only upload a photo you own or have a licence for<input type="file" id="si" accept="image/*"></label><label>Photo credit (needed with a photo)<input id="ic" maxlength="80"></label><p class="meta">Find a free photo: <a id="pf1" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · <a id="pf2" target="_blank" rel="noopener noreferrer">Unsplash</a> (opens a search for your headline; check each licence).</p><button class="go" id="tjh" type="button">Add Japanese + Hindi with Claude</button>'+
+ '<label><input type="checkbox" id="sv" style="width:auto"> I checked this against its source and have the right to publish it *</label><button class="go" id="sbtn">Publish story</button><p id="smsg" class="meta"></p><div id="sl2"></div></div>';}
+function storyBind(){pfBind();stList();document.getElementById("sbtn").onclick=function(){var g=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("smsg"),u=g("su"),f=document.getElementById("si").files[0];
+ if(!g("sh")||g("sb").length<20||!g("sa")||!g("sp")||g("sd").length!==10){m.textContent="Please fill every * field (summary at least 20 characters, date as YYYY-MM-DD).";return;}
+ if(u&&u.indexOf("https://")!==0){m.textContent="Link must start with https://";return;}
+ if(!document.getElementById("sv").checked){m.textContent="Please confirm the story is verified and you may publish it.";return;}
+ if(f&&(f.type.indexOf("image/")!==0||f.size>3e6)){m.textContent="The photo must be an image under 3 MB.";return;}
+ if(f&&!g("ic")){m.textContent="Please add a photo credit.";return;}
+ var pub=function(img){return cap("db").then(function(db){if(!db){m.textContent="Not available.";return;}return db.collection("stories").add({date:g("sd"),cc:g("sc"),sec:g("ss"),lang:g("sl"),h:g("sh"),b:g("sb"),a:g("sa"),p:g("sp"),url:u,img:img||"",ic:g("ic"),tr:(DRAFT&&DRAFT.ja_h?{ja:{h:DRAFT.ja_h,b:DRAFT.ja_b||""}}:{}),tr_hi:(DRAFT&&DRAFT.hi_h?{h:DRAFT.hi_h,b:DRAFT.hi_b||""}:null),ok:1,ts:Date.now()}).then(function(){m.textContent="Published.";["sh","sb","ic"].forEach(function(i){document.getElementById(i).value=""});document.getElementById("si").value="";});});};
+ (f?cap("assets").then(function(as){if(!as){m.textContent="Photo upload is not available.";return;}return as.upload(f).then(function(r){return pub(r.id);});}):pub("")).catch(function(){m.textContent="Could not publish. Are you signed in as the owner?";});};}
+function stList(){var e=document.getElementById("sl2");if(!e)return;var l=st.stories||[];
+ e.innerHTML='<h3>Recent stories</h3>'+(l.length?l.map(function(s){var k=Object.keys(s.h)[0];return'<div class="q">'+esc(s.date)+' · '+esc(s.cc)+' · '+esc(s.sec)+'<br>'+esc(s.h[k]||"")+'<br><button class="tbtn" data-ds="'+esc(s.id)+'">Delete</button></div>'}).join(""):'<p class="meta">None yet.</p>');
+ cap("db").then(function(db){if(!db)return;Array.prototype.forEach.call(e.querySelectorAll("[data-ds]"),function(b){b.onclick=function(){db.collection("stories").doc(b.dataset.ds).delete();};});});}
+var UI={
+en:{go:"Start reading",name:"Your name",rl:"Reading language",country:"Country",set:"Settings",out:"Sign out",tr:"Translate",orig:"Show original",trd:"Translated to",
+ nav:{paper:"Newspaper",games:"Games & fun",about:"About us",fb:"Feedback",admin:"Owner panel"},by:"By",fr:"Source",smp:"Sample",
+ ph:"Placeholder text. A real, verified story goes here.",wx:"Weather (sample, no live feed yet)",mkt:"Markets (live data feed not connected)",
+ pol:"Safeguards: a story appears only if it is verified, names an author and a news company, and has passed human review. Items marked Sample are placeholders, not news.",
+ hint:"Scroll sideways: columns read right to left."},
+hi:{go:"पढ़ना शुरू करें",name:"आपका नाम",rl:"पढ़ने की भाषा",country:"देश",set:"सेटिंग्स",out:"साइन आउट",tr:"अनुवाद करें",orig:"मूल देखें",trd:"अनुवादित भाषा:",
+ nav:{paper:"अख़बार",games:"खेल और मज़ा",about:"हमारे बारे में",fb:"प्रतिक्रिया",admin:"मालिक पैनल"},by:"लेखक",fr:"स्रोत",smp:"नमूना",
+ ph:"नमूना पाठ। यहाँ सत्यापित खबर आएगी।",wx:"मौसम (नमूना)",mkt:"बाज़ार (लाइव डेटा जुड़ा नहीं)",
+ pol:"सुरक्षा: खबर तभी दिखती है जब वह सत्यापित हो, लेखक और समाचार संस्था का नाम हो और मानव समीक्षा हो चुकी हो।",hint:"बाएँ-दाएँ स्क्रोल करें।"},
+ja:{go:"読み始める",name:"お名前",rl:"閲覧言語",country:"国",set:"設定",out:"ログアウト",tr:"翻訳",orig:"原文を表示",trd:"翻訳先:",
+ nav:{paper:"新聞",games:"ゲーム",about:"私たちについて",fb:"ご意見",admin:"管理者"},by:"記者",fr:"出典",smp:"サンプル",
+ ph:"仮の文章です。ここに検証済みの記事が入ります。",wx:"天気(サンプル)",mkt:"市況(データ未接続)",
+ pol:"安全策:検証済みで、記者名と報道機関が明記され、人の確認を経た記事のみ表示します。",hint:"横にスクロール。列は右から左へ。"}};
+UI=new Proxy(UI,{get:function(t,k){return t[k]||UIX[k]||t.en}});
+UI.en.daily="Daily";UI.hi.daily="दैनिक";UI.ja.daily="デイリー";UI.en.prt="Print / Save as PDF";UI.hi.prt="प्रिंट / PDF सहेजें";UI.ja.prt="印刷 / PDFで保存";
+var SEC={tribute:{en:"In Memoriam",hi:"श्रद्धांजलि",ja:"追悼",e:"🕯️",h:30},tech:{en:"Technology & AI",hi:"तकनीक और AI",ja:"テクノロジー",e:"🤖",h:210},
+ sports:{en:"Sports & Gaming",hi:"खेल और गेमिंग",ja:"スポーツ・ゲーム",e:"🎮",h:140},movies:{en:"Movies",hi:"फ़िल्में",ja:"映画",e:"🎬",h:340},
+ gov:{en:"Government & Policy",hi:"सरकार और नीति",ja:"政治・行政",e:"🏛️",h:220},health:{en:"Health",hi:"स्वास्थ्य",ja:"健康",e:"🩺",h:170},
+ fin:{en:"Finance & Markets",hi:"वित्त और बाज़ार",ja:"経済・市況",e:"📈",h:100},sci:{en:"Discoveries & Research",hi:"खोज और शोध",ja:"研究・発見",e:"🔬",h:260},
+ wx:{en:"Weather",hi:"मौसम",ja:"天気",e:"⛅",h:195},food:{en:"Recipes to Try",hi:"नई रेसिपी",ja:"レシピ",e:"🍳",h:20}};
+var ORDER=["tribute","tech","sports","movies","gov","health","fin","sci","wx","food"];
+var SA="Sample Desk (placeholder)",SP="Sample Wire (placeholder)";
+function P(id,sc,sec,en,ja){return{id:id,sc:sc,sec:sec,h:{en:en,ja:ja},a:SA,p:SP,ok:1,rv:1}}
+var ARTS=[
+ P("t1","G","tech","Sample: Chipmaker announces new AI processor line","サンプル:半導体大手がAI向け新チップを発表"),
+ P("t2","G","tech","Sample: Carmakers expand electric model range","サンプル:自動車各社が電気自動車の拡充を発表"),
+ P("t3","G","tech","Sample: AI companies publish new safety reports","サンプル:AI企業が安全性報告書を公表"),
+ P("s1","G","sports","Sample: World chess championship enters a new round","サンプル:チェス世界選手権が新たなラウンドへ"),
+ P("s2","G","sports","Sample: Memory (RAM) price trends for gamers","サンプル:ゲーマー向けメモリ価格の動向"),
+ P("s3","G","sports","Sample: Upcoming PS5 releases this month","サンプル:今月発売予定のPS5ソフト"),
+ P("s4","IN","sports","Sample: India game spotlight slot (title to be confirmed by editor)","サンプル:インド向けゲーム特集枠"),
+ P("s5","JP","sports","Sample: Japan game spotlight slot (title to be confirmed by editor)","サンプル:日本向けゲーム特集枠"),
+ P("m1","G","movies","Sample: Upcoming film releases to watch","サンプル:注目の公開予定映画"),
+ P("m2","G","movies","Sample: Recent award show roundup","サンプル:最近の映画賞まとめ"),
+ P("m3","IN","movies","Sample: Indian cinema review slot","サンプル:インド映画レビュー枠"),
+ P("m4","JP","movies","Sample: Japanese cinema review slot","サンプル:日本映画レビュー枠"),
+ P("g1","G","gov","Sample: New infrastructure plans announced","サンプル:新たなインフラ計画を発表"),
+ P("g2","G","gov","Sample: Global leaders discuss shared policy","サンプル:各国が共通政策を協議"),
+ P("g3","IN","gov","Sample: India policy update slot","サンプル:インドの政策動向枠"),
+ P("g4","JP","gov","Sample: Japan policy update slot","サンプル:日本の政策動向枠"),
+ P("h1","G","health","Sample: Everyday habits that support long-term health","サンプル:健康を支える毎日の習慣"),
+ P("h2","IN","health","Sample: Food safety regulator notice slot (FSSAI)","サンプル:食品安全当局の通知枠(FSSAI)"),
+ P("h3","JP","health","Sample: Health ministry notice slot (MHLW)","サンプル:厚生労働省の発表枠"),
+ P("f1","G","fin","Sample: Global markets overview","サンプル:世界市場の概況"),
+ P("f2","IN","fin","Sample: Indian market commentary slot","サンプル:インド市場解説枠"),
+ P("f3","JP","fin","Sample: Japanese market commentary slot","サンプル:日本市場解説枠"),
+ P("r1","G","sci","Sample: New research on ocean temperatures","サンプル:海水温に関する新研究"),
+ P("r2","G","sci","Sample: Telescope team reports new observations","サンプル:望遠鏡チームが新たな観測を報告")
+];
+var TRIB={id:"tb",sec:"tribute",sc:"G",ok:1,rv:1,a:"The Associated Press; Berkshire Hathaway announcement",p:"WRAL.com (AP) and Berkshire Hathaway",
+ h:{en:"Warren Buffett, investor who built Berkshire Hathaway, dies at 96",ja:"ウォーレン・バフェット氏、96歳で死去",hi:"वॉरेन बफ़े, बर्कशायर हैथवे बनाने वाले निवेशक, 96 वर्ष की आयु में नहीं रहे"},
+ ps:{en:["Berkshire Hathaway announced that Warren Buffett died on Tuesday, December 1, 2026, at age 96. He had stepped down as chairman in September 2026 and held the title of chairman emeritus.",
+  "Life: born in Omaha, Nebraska, he turned a struggling textile company into one of the world's largest conglomerates. He later pledged to give nearly all of his fortune to charity, and his Berkshire shares are to pass to four family foundations.",
+  "Struggles: by his own account he was once so afraid of public speaking that he took a public-speaking course, and he was turned down by Harvard Business School before studying under Benjamin Graham at Columbia.",
+  "Words and books: his annual shareholder letters are his main published writing. Books about him include The Snowball by Alice Schroeder. Asked in 2017 whether he feared death, he said no and added that he had a terrific life.",
+  "Life and struggle details after the first paragraph are background from public biographies and Berkshire's letters, to be checked by an editor."],
+  ja:["バークシャー・ハサウェイは、ウォーレン・バフェット氏が2026年12月1日(火)に96歳で亡くなったと発表した。同氏は2026年9月に会長を退き、名誉会長の肩書を保っていた。","生涯:ネブラスカ州オマハ生まれ。経営難の繊維会社を世界有数の巨大企業グループに育てた。資産のほぼ全てを慈善事業に寄付すると約束し、バークシャー株は4つの家族財団に引き継がれる予定。","苦難:本人の説明では、かつて人前で話すことを非常に恐れ、話し方講座を受講した。ハーバード・ビジネススクールに不合格となった後、コロンビア大学でベンジャミン・グレアムに学んだ。","言葉と本:主な著作は毎年の株主への手紙。同氏に関する本にアリス・シュローダー著『スノーボール』がある。2017年に死への恐れを問われ、恐れはなく素晴らしい人生だったと答えた。","最初の段落以降の人生・苦難の詳細は、公開伝記とバークシャーの手紙に基づく背景情報で、編集者の確認が必要。"],hi:["बर्कशायर हैथवे ने घोषणा की कि वॉरेन बफ़े का मंगलवार, 1 दिसंबर 2026 को 96 वर्ष की आयु में निधन हो गया। उन्होंने सितंबर 2026 में चेयरमैन का पद छोड़ दिया था और मानद चेयरमैन थे।","जीवन: नेब्रास्का के ओमाहा में जन्मे बफ़े ने एक संघर्षरत कपड़ा कंपनी को दुनिया के सबसे बड़े समूहों में से एक बना दिया। उन्होंने अपनी लगभग पूरी संपत्ति दान करने का वादा किया था और उनके बर्कशायर शेयर चार पारिवारिक फ़ाउंडेशनों को जाएँगे।","संघर्ष: उनके अपने बयान के अनुसार वे कभी सार्वजनिक भाषण से इतना डरते थे कि उन्होंने भाषण का पाठ्यक्रम लिया, और हार्वर्ड बिज़नेस स्कूल ने उन्हें नहीं लिया, जिसके बाद उन्होंने कोलंबिया में बेंजामिन ग्राहम से पढ़ाई की।","शब्द और किताबें: उनका मुख्य प्रकाशित लेखन वार्षिक शेयरधारक पत्र हैं। उन पर लिखी किताबों में एलिस श्रोएडर की 'द स्नोबॉल' है। 2017 में मृत्यु के डर के बारे में पूछे जाने पर उन्होंने कहा था कि उन्हें डर नहीं और उनका जीवन शानदार रहा।","पहले अनुच्छेद के बाद जीवन और संघर्ष का विवरण सार्वजनिक जीवनियों और बर्कशायर के पत्रों से लिया गया पृष्ठभूमि है, जिसे संपादक को जाँचना होगा।"]}};
+var REC={IN:{t:"Masala omelette",s:"Beat 3 eggs with chopped onion, green chilli, coriander, turmeric and salt. Cook in a hot oiled pan until set, fold, serve with toast."},
+ JP:{t:"Onigiri (rice balls)",s:"Wet your hands and salt them. Press warm short-grain rice around a filling such as pickled plum, shape into a triangle, wrap with nori."}};
+var st={trOn:false,user:null,lang:"en",country:"IN",view:"paper",tr:{},theme:null,owner:false,sudoku:null,maze:null,fbmsg:""};
+try{var s=JSON.parse(localStorage.getItem("enews2")||"null");if(s){st.user=s.user||null;st.lang=s.lang||"en";st.country=s.country||"IN";st.theme=s.theme||null;}}catch(e){}
+function save(){try{localStorage.setItem("enews2",JSON.stringify({user:st.user,lang:st.lang,country:st.country,theme:st.theme}));}catch(e){}}
+function applyTheme(){if(st.theme)document.documentElement.setAttribute("data-theme",st.theme);else document.documentElement.removeAttribute("data-theme");}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
+function opts(m,sel,f){return Object.keys(m).map(function(k){return'<option value="'+k+'"'+(k===sel?" selected":"")+'>'+esc(f?f(m[k]):m[k])+'</option>'}).join("");}
+function isDark(){return st.theme?st.theme==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches;}
+var CL=null,DB=null,UID=null;
+function cap(n){try{return window.claude&&claude.use?claude.use(n):Promise.resolve(null);}catch(e){return Promise.resolve(null);}}
+/* gate */
+function allowed(a){return a.ok===1&&a.rv===1&&!!a.a&&!!a.p;}
+/* ---- article ---- */
+/* ---- language + edition helpers ---- */
+function srcLang(a){return a.h.en?"en":Object.keys(a.h)[0];}
+function secName(k,l){return SEC[k][l]||(UIX[l]&&UIX[l].sec&&UIX[l].sec[k])||SEC[k].en;}
+function getText(a,X){if(a.h[X])return{h:a.h[X],ps:a.ps?(a.ps[X]||[UI[X].ph]):[UI[X].ph]};return TC[a.id+"|"+X]||null;}
+function srcOf(a){var L=srcLang(a),ps=a.ps?(a.ps[L]||a.ps.en||a.ps[Object.keys(a.ps)[0]]):[UI.en.ph];return{id:a.id,h:a.h[L],ps:ps};}
+function artHTML(a,cc){var E=COUNTRIES[cc].lang,D=st.trOn?st.lang:E,sec=SEC[a.sec];
+ var L=getText(a,D)?D:(getText(a,E)?E:srcLang(a)),t=getText(a,L)||getText(a,srcLang(a)),U=UI[L];
+ var hz=(cc==="JP"&&L!=="ja")?" hz":"";
+ var smp=a.a.indexOf("Sample")===0?'<span class="tag">'+U.smp+'</span>':'';if(a.auto)smp+='<span class="tag">Auto-summary</span>';
+ return '<article class="art'+hz+'" lang="'+L+'"><div class="img" style="--h:'+sec.h+'" role="img" aria-label="'+esc(sec.en)+'">'+imgIn(a,a.sec)+'</div><h3>'+esc(t.h)+'</h3>'+
+  psHTML(t.ps)+'<div class="by">'+smp+U.by+': '+esc(a.a)+' · '+U.fr+': '+esc(a.p)+(a.date?' · '+esc(a.date):'')+(a.ic?' · Photo: '+esc(a.ic):'')+(a.url?' · <a href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">Original</a>':'')+'</div></article>';}
+function tribHTML(cc){var a=TRIB,E=COUNTRIES[cc].lang,D=st.trOn?st.lang:E,L=getText(a,D)?D:(getText(a,E)?E:"en"),t=getText(a,L),U=UI[L];
+ return '<div class="tribute" lang="'+L+'"><div class="img" style="--h:30">'+imgIn(null,"tribute")+'</div><h2>'+esc(t.h)+'</h2>'+t.ps.map(function(p){return'<p>'+esc(p)+'</p>'}).join("")+
+  '<div class="by">'+U.by+': '+esc(a.a)+' · '+U.fr+': '+esc(a.p)+'</div></div>';}
+function weatherHTML(cc){var c=COUNTRIES[cc];return '<div class="tiles">'+c.cities.map(function(x){return'<div class="tile">'+x+'<b>—°C</b><span class="meta">'+UI[st.lang].wx+'</span></div>'}).join("")+'</div>';}
+function secHTML(k,cc){var jp=cc==="JP",E=COUNTRIES[cc].lang,D=st.trOn?st.lang:E,out='<h2 class="sh">'+esc(secName(k,D))+'</h2>';
+ if(k==="tribute")return out+tribHTML(cc);
+ var wrap=function(h){return jp?'<div class="cols">'+h+'</div>':'<div class="grid">'+h+'</div>'};
+ var h=slotsFor(k,cc).map(function(a){return artHTML(a,cc)}).join("");if(!h&&k!=="wx"&&k!=="fin"&&k!=="food")return out+'<p class="meta sans">'+UI[D].none+'</p>';
+ if(k==="wx")return out+wxHTML(cc)+wrap(h);
+ if(k==="fin")return out+marketHTML(cc)+'<div style="height:10px"></div>'+wrap(h);
+ if(k==="food"){var rc=recipeFor(cc);REG[rc.id]=rc;VIS.push(rc);return out+wrap(artHTML(rc,cc));}
+ return out+wrap(h);}
+function paperName(cc,L){if(cc==="IN")return"The Daily Chronicle";if(cc==="JP")return"日刊サンプル新聞";return nmOf(cc,L)+" "+UI[L].daily;}
+function paperView(){var cc=st.country,E=COUNTRIES[cc].lang,D=st.trOn?st.lang:E,date;
+ try{date=new Date().toLocaleDateString(D,{weekday:"long",year:"numeric",month:"long",day:"numeric"});}catch(e){date=new Date().toLocaleDateString("en",{weekday:"long",year:"numeric",month:"long",day:"numeric"});}
+ return trBar(cc)+'<div class="sheet '+(cc==="JP"?"jp":"in")+(RTLL.indexOf(E)>-1?" rtl":"")+'" lang="'+E+'"><div class="mast"><h1>'+esc(paperName(cc,D))+'</h1><div class="meta">'+esc(date)+'</div></div>'+
+  ORDER.map(function(k){return secHTML(k,cc)}).join("")+(cc==="JP"?'<p class="meta">'+UI[D].hint+'</p>':'')+'</div>';}
+/* ---- translation engine (Claude, with viewer consent). Results are cached in this browser. ---- */
+function lname(l){try{return new Intl.DisplayNames(["en"],{type:"language"}).of(l)||l;}catch(e){return l;}}
+function tcSave(){try{localStorage.setItem("tc3",JSON.stringify(TC));}catch(e){}}
+function uiSave(){try{localStorage.setItem("uix3",JSON.stringify(UIX));}catch(e){}}
+function trBar(cc){VIS=[];var U=UI[st.lang];return'<div class="noprint" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap"><button class="tbtn" id="trall">'+(st.trOn?U.orig:U.tr)+' · '+esc(LANGS[st.lang]||st.lang)+'</button><button class="tbtn" id="prt">'+U.prt+'</button></div>';}
+function batchTranslate(list,L,done){cap("sample").then(function(sm){if(!sm){done(false);return;}
+ var payload=list.map(srcOf);
+ return sm.json("Translate every h and ps string into "+lname(L)+". Return ONLY a JSON array with the same ids, same order, same shape {id,h,ps:[...]}. Keep numbers, names and links unchanged.\n"+JSON.stringify(payload)).then(function(r){var ok=false;
+  (Array.isArray(r)?r:[]).forEach(function(o){if(o&&o.id){TC[o.id+"|"+L]={h:String(o.h||""),ps:(o.ps||[]).map(String)};ok=true;}});tcSave();done(ok);});}).catch(function(){done(false);});}
+function translateAll(){if(st.trOn){st.trOn=false;render();return;}
+ var need=VIS.concat([TRIB]).filter(function(a){return!getText(a,st.lang)});st.trOn=true;
+ if(!need.length){render();return;}
+ batchTranslate(need,st.lang,function(ok){if(!ok){st.trOn=false;alert("Translation is not available here, or it failed. Please try again.");}render();});}
+var EDT={},UIT={};
+function ensureEdition(){var E=COUNTRIES[st.country].lang,need=VIS.concat([TRIB]).filter(function(a){return!getText(a,E)});if(!need.length)return;
+ var key=st.country+E+need.map(function(a){return a.id}).join(",");if(EDT[key])return;EDT[key]=1;
+ batchTranslate(need,E,function(ok){if(ok)render();});}
+function uiKeys(){var e=UI.en,o={};["go","name","rl","country","set","out","tr","orig","by","fr","smp","ph","wx","mkt","hint","daily","prt","pol","none","ing","met"].forEach(function(k){o[k]=e[k]});
+ Object.keys(e.nav).forEach(function(k){o["nav_"+k]=e.nav[k]});Object.keys(SEC).forEach(function(k){o["sec_"+k]=SEC[k].en});return o;}
+function ensureUI(l){if(l==="en"||l==="hi"||l==="ja"||UIX[l]||UIT[l])return;UIT[l]=1;
+ cap("sample").then(function(sm){if(!sm)return;return sm.json("Translate every VALUE of this JSON object into "+lname(l)+". Keep the keys. Return ONLY the JSON object.\n"+JSON.stringify(uiKeys())).then(function(r){
+  if(!r||typeof r!=="object")return;var d=Object.assign({},UI.en),nav={},sec={};
+  Object.keys(r).forEach(function(k){if(k.indexOf("nav_")===0)nav[k.slice(4)]=String(r[k]);else if(k.indexOf("sec_")===0)sec[k.slice(4)]=String(r[k]);else d[k]=String(r[k]);});
+  d.nav=Object.assign({},UI.en.nav,nav);d.sec=sec;UIX[l]=d;uiSave();render();});}).catch(function(){});}
+/* ---- story-specific illustrations ---- */
+(function(){var D='style="fill:hsl(var(--h) 48% 28%)"';
+ ART.game=svgWrap('<rect x="58" y="34" width="84" height="36" rx="18" fill="#fff" opacity=".94"/><rect x="74" y="46" width="16" height="5" '+D+'/><rect x="79.5" y="40.5" width="5" height="16" '+D+'/><circle cx="116" cy="45" r="4" '+D+'/><circle cx="126" cy="55" r="4" '+D+'/>');
+ ART.ribbon=svgWrap('<path d="M100 18c-15 0-22 13-15 26l15 30 15-30c7-13 0-26-15-26z" fill="#e53935"/><path d="M89 64l-16 20M111 64l16 20" stroke="#e53935" stroke-width="9" stroke-linecap="round"/>');
+ ART.storm=svgWrap('<g fill="#fff" opacity=".95"><circle cx="82" cy="46" r="15"/><circle cx="102" cy="40" r="19"/><circle cx="124" cy="48" r="14"/><rect x="82" y="46" width="42" height="15"/></g><path d="M104 56l-13 20h10l-6 16 19-24h-11z" fill="#ffd36b"/>');
+ ART.rain=svgWrap('<g fill="#fff" opacity=".95"><circle cx="82" cy="38" r="15"/><circle cx="102" cy="32" r="19"/><circle cx="124" cy="40" r="14"/><rect x="82" y="38" width="42" height="15"/></g><path d="M86 62l-5 12M102 62l-5 12M118 62l-5 12M94 76l-5 12M110 76l-5 12" stroke="#bfe3ff" stroke-width="3" stroke-linecap="round"/>');
+ ART.car=svgWrap('<path d="M48 64l12-18h58l18 18v12H48z" fill="#fff" opacity=".94"/><path d="M66 48h24v14H58zM94 48h22l12 14H94z" '+D+'/><circle cx="72" cy="78" r="9" '+D+'/><circle cx="72" cy="78" r="3" fill="#fff"/><circle cx="124" cy="78" r="9" '+D+'/><circle cx="124" cy="78" r="3" fill="#fff"/><path d="M102 30l-8 12h8l-4 10 12-14h-8z" fill="#ffd36b"/>');
+ ART.planet=svgWrap('<circle cx="90" cy="52" r="24" fill="#fff" opacity=".94"/><ellipse cx="90" cy="52" rx="42" ry="9" fill="none" stroke="#fff" stroke-width="3" opacity=".8" transform="rotate(-18 90 52)"/><circle cx="140" cy="34" r="8" fill="#ffd36b"/><circle cx="152" cy="26" r="3" fill="#fff"/>');
+ ART.ram=svgWrap('<rect x="44" y="34" width="112" height="36" rx="3" fill="#fff" opacity=".94"/><g '+D+'><rect x="54" y="42" width="16" height="20"/><rect x="76" y="42" width="16" height="20"/><rect x="98" y="42" width="16" height="20"/><rect x="120" y="42" width="16" height="20"/></g><path d="M50 70v6M62 70v6M74 70v6M86 70v6M98 70v6M110 70v6M122 70v6M134 70v6M146 70v6" stroke="#ffd36b" stroke-width="3"/>');
+ ART.barrel=svgWrap('<rect x="76" y="22" width="48" height="60" rx="9" fill="#fff" opacity=".94"/><path d="M76 38h48M76 66h48" stroke="hsl(var(--h) 48% 28%)" stroke-width="4"/><circle cx="100" cy="52" r="6" fill="#ffd36b"/>');
+ ART.gold=svgWrap('<path d="M64 76l8-18h56l8 18z" fill="#ffd36b"/><path d="M80 56l7-16h26l7 16z" fill="#ffe08a"/><path d="M92 38l5-12h6l5 12z" fill="#fff0b3"/>');
+ ART.molecule=svgWrap('<path d="M70 62l30-22 32 18M100 40l-6-18" stroke="#fff" stroke-width="4"/><circle cx="70" cy="62" r="12" fill="#fff"/><circle cx="100" cy="40" r="10" fill="#ffd36b"/><circle cx="132" cy="58" r="12" fill="#fff"/><circle cx="94" cy="22" r="6" fill="#fff"/>');
+ ART.stick=svgWrap('<path d="M60 20l8 0 34 52c6 8 18 10 30 8l0 6c-18 4-34 0-42-12z" fill="#fff" opacity=".94"/><ellipse cx="150" cy="80" rx="14" ry="5" fill="#222"/>');
+ ART.arrow=svgWrap('<g fill="#fff" opacity=".6"><rect x="60" y="60" width="14" height="22"/><rect x="82" y="50" width="14" height="32"/><rect x="104" y="38" width="14" height="44"/><rect x="126" y="28" width="14" height="54"/></g><path d="M56 70l30-14 20-8 40-22" stroke="#fff" stroke-width="3" fill="none"/><path d="M150 22l-12 2 6 10z" fill="#fff"/>');
+})();
+function imgIn(a,sec){if(a&&a.img)return'<img src="'+esc(a.img)+'" alt="" loading="lazy">';return ART[(a&&a.art)||sec]||ART[sec]||ART.tech;}
+/* ---- market charts ---- */
+function barChart(items,key,title){var l=items.filter(function(m){return typeof m[key]==="number"});if(!l.length)return"";
+ var mx=Math.max.apply(0,l.map(function(m){return Math.abs(m[key])}))||1,rh=26,w=540,lh=150,h=l.length*rh+8,half=(w-lh-70)/2,cx=lh+half;
+ var rows=l.map(function(m,i){var v=m[key],bw=Math.abs(v)/mx*half,x=v>=0?cx:cx-bw,y=4+i*rh,col=v>=0?"var(--ok)":"var(--red)";
+  return'<text x="'+(lh-6)+'" y="'+(y+16)+'" text-anchor="end" font-size="12" fill="currentColor">'+esc(m.name)+'</text><rect x="'+x+'" y="'+(y+3)+'" width="'+Math.max(bw,1)+'" height="'+(rh-8)+'" fill="'+col+'" rx="2"/><text x="'+(v>=0?cx+bw+4:cx-bw-4)+'" y="'+(y+16)+'" text-anchor="'+(v>=0?"start":"end")+'" font-size="12" fill="currentColor">'+(v>0?"+":"")+esc(v)+'%</text>';}).join("");
+ return'<figure style="margin:8px 0;font-family:system-ui,sans-serif"><figcaption class="meta">'+esc(title)+'</figcaption><svg viewBox="0 0 '+w+' '+h+'" width="100%" style="max-width:'+w+'px;overflow:visible" role="img" aria-label="'+esc(title)+'"><line x1="'+cx+'" y1="0" x2="'+cx+'" y2="'+h+'" stroke="currentColor" opacity=".4"/>'+rows+'</svg></figure>';}
+function marketHTML(cc){var l=(st.markets||[]).filter(function(m){return m.cc==="ALL"||m.cc===cc||m.cc===ed(cc)});
+ if(!l.length)return'<p class="meta sans">'+UI[st.lang].mkt+'</p>';
+ var nf=function(v){return typeof v==="number"?v.toLocaleString("en"):String(v)};
+ return'<div class="sans">'+barChart(l,"d1","Daily change (%)")+barChart(l,"m1","Monthly change (%)")+'<div class="tiles">'+l.map(function(m){return'<div class="tile">'+esc(m.name)+'<b>'+esc(nf(m.value))+(m.unit?' '+esc(m.unit):'')+'</b><span class="meta">'+esc(m.src)+' · '+esc(m.date)+'</span></div>'}).join("")+'</div></div>';}
+function marketForm(){return'<h2 class="sh">Owner panel: add market data</h2><div class="fb sans"><label>Date * (YYYY-MM-DD)<input id="md" value="'+new Date().toLocaleDateString("en-CA")+'"></label><label>Country *<select id="mc"><option value="ALL">All countries</option>'+cOpts()+'</select></label><label>Name *<input id="mn" maxlength="60" placeholder="S&amp;P 500"></label><label>Value *<input id="mv" type="number" step="any"></label><label>Unit<input id="mu" maxlength="12" placeholder="% or $"></label><label>Daily change %<input id="m1d" type="number" step="any"></label><label>Monthly change %<input id="m1m" type="number" step="any"></label><label>Source *<input id="ms" maxlength="80"></label><button class="go" id="mbtn">Add market data</button><p id="mmsg" class="meta"></p></div>';}
+function mkFormBind(){document.getElementById("mbtn").onclick=function(){var g=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("mmsg"),v=parseFloat(g("mv"));
+ if(!g("mn")||isNaN(v)||!g("ms")||g("md").length!==10){m.textContent="Please fill every * field.";return;}
+ var o={date:g("md"),cc:g("mc"),name:g("mn"),value:v,unit:g("mu"),src:g("ms"),ts:Date.now()};if(g("m1d")!=="")o.d1=parseFloat(g("m1d"));if(g("m1m")!=="")o.m1=parseFloat(g("m1m"));
+ cap("db").then(function(db){if(!db){m.textContent="Not available.";return;}return db.collection("markets").add(o).then(function(){m.textContent="Added.";});}).catch(function(){m.textContent="Could not add.";});};}
+/* ---- owner: refresh tools ---- */
+var DRAFT=null;
+function refreshPanel(){var t=new Date().toLocaleDateString("en-CA");
+ return'<h2 class="sh">Owner panel: refresh today’s news</h2><div class="fb sans"><p class="meta">This page cannot browse the web, so it cannot fetch news by itself. Two ways to refresh:</p>'+
+ '<p><b>1.</b> <button class="go" id="rq">Copy request for Claude chat</button> Paste it into your Claude chat. Claude searches, writes the stories and adds them here.</p>'+
+ '<p><b>2.</b> Paste article text you may use, then <button class="go" id="dr">Draft story with Claude</button>. It fills the story form below (headline, section, summary, Japanese version) for you to check and publish.</p>'+
+ '<textarea id="dt" rows="5" placeholder="Paste text you have the right to use" style="width:100%"></textarea><p id="dm" class="meta"></p><h3>Today’s coverage (stories dated within 3 days)</h3><div id="ck"></div><button class="go" id="rl">Reload data</button><p class="meta">Request text: “Update today’s news ('+t+') for every empty section and country slot, with author, news company, link, Japanese version, market numbers and weather.”</p></div>';}
+function refreshBind(){var t=new Date().toLocaleDateString("en-CA"),ck=document.getElementById("ck"),L=(st.stories||[]),cnt={};
+ L.forEach(function(s){cnt[s.sec]=(cnt[s.sec]||0)+1;});
+ ck.innerHTML=ORDER.filter(function(k){return k!=="tribute"}).map(function(k){return'<div>'+esc(SEC[k].en)+': '+(cnt[k]?cnt[k]+' stories':'<b style="color:var(--red)">empty</b>')+'</div>'}).join("")+'<div>Weather entries: '+((st.weather||[]).length)+' · Market entries: '+((st.markets||[]).length)+'</div>';
+ var txt="Update today’s news ("+t+") for every empty section and country slot, with author, news company, link, Japanese version, market numbers and weather.";
+ document.getElementById("rq").onclick=function(){var m=document.getElementById("dm");try{navigator.clipboard.writeText(txt).then(function(){m.textContent="Copied. Paste it into your Claude chat.";},function(){m.textContent="Copy this: "+txt;});}catch(e){m.textContent="Copy this: "+txt;}};
+ document.getElementById("rl").onclick=function(){var L=st.stories||[],mx=L.reduce(function(m,s){return s.date>m?s.date:m},"");render();var m=document.getElementById("dm");if(m)m.textContent="Reloaded. "+L.length+" stories saved, newest dated "+(mx||"none")+". This button only redraws what is already saved; it cannot fetch new news.";};
+ document.getElementById("dr").onclick=function(){var m=document.getElementById("dm"),text=document.getElementById("dt").value.trim();if(text.length<40){m.textContent="Paste some text first.";return;}
+  m.textContent="Drafting…";cap("sample").then(function(sm){if(!sm){m.textContent="Claude drafting is not available here.";return;}
+   return sm.json('From the text below write JSON {"sec":one of tech,sports,movies,gov,health,fin,sci,wx,food,"h":headline,"b":two-sentence summary in your own words with no copied sentences,"ja_h":Japanese headline,"ja_b":Japanese summary,"hi_h":Hindi headline,"hi_b":Hindi summary}. Use only facts in the text and add none.\n'+text.slice(0,6000)).then(function(r){
+    if(!r||!r.h){m.textContent="Could not draft. Try again.";return;}DRAFT=r;
+    var set=function(i,v){var e=document.getElementById(i);if(e&&v)e.value=v};set("sh",r.h);set("sb",r.b);if(r.sec&&SEC[r.sec])set("ss",r.sec);
+    m.textContent="Drafted. Check the story form below, add author, news company and link, then publish.";});}).catch(function(){m.textContent="Drafting failed or was declined.";});};}
+/* ---- translation: chunked, with visible status ---- */
+function setStatus(t){var e=document.getElementById("tst");if(e)e.textContent=t||"";}
+function trBar(cc){VIS=[];var U=UI[st.lang];return'<div class="noprint" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="tbtn" id="trall">'+(st.trOn?U.orig:U.tr)+' · '+esc(LANGS[st.lang]||st.lang)+'</button><button class="tbtn" id="prt">'+U.prt+'</button><span id="tst" class="meta" role="status"></span></div>';}
+function batchTranslate(list,L,done){cap("sample").then(function(sm){if(!sm){done(false,"nosample");return;}
+ var chunks=[],i,anyOk=false,err="";for(i=0;i<list.length;i+=8)chunks.push(list.slice(i,i+8));
+ var next=function(n){if(n>=chunks.length){tcSave();done(anyOk,err);return;}
+  setStatus("Translating… "+(n+1)+"/"+chunks.length);
+  sm.json("Translate every h and ps string into "+lname(L)+". Return ONLY a JSON array with the same ids, same order, same shape {id,h,ps:[...]}. Keep numbers, names and links unchanged.\n"+JSON.stringify(chunks[n].map(srcOf)),{modelTier:"quick"}).then(function(r){
+   (Array.isArray(r)?r:[]).forEach(function(o){if(o&&o.id){TC[o.id+"|"+L]={h:String(o.h||""),ps:(o.ps||[]).map(String)};anyOk=true;}});
+   if(anyOk&&n<chunks.length-1)render();next(n+1);}).catch(function(e){err=(e&&e.code)||"failed";next(n+1);});};
+ next(0);}).catch(function(){done(false,"failed");});}
+function translateAll(){if(st.trOn){st.trOn=false;render();return;}
+ var need=VIS.concat([TRIB]).filter(function(a){return!getText(a,st.lang)});st.trOn=true;
+ if(!need.length){render();return;}
+ batchTranslate(need,st.lang,function(ok,err){if(!ok){st.trOn=false;render();setStatus(err==="not_granted"?"Translation was declined. Allow it in the page’s permissions to translate.":"Translation is not available right now. Please try again.");return;}render();});}
+
+/* ---- UI strings ---- */
+UI.en.none="No story in this section yet today.";UI.hi.none="आज इस खंड में अभी कोई खबर नहीं।";UI.ja.none="本日このセクションの記事はまだありません。";
+UI.en.mkt="No market data has been added for this country today.";UI.hi.mkt="आज इस देश के लिए बाज़ार के आँकड़े नहीं जोड़े गए हैं।";UI.ja.mkt="本日、この国の市況データはまだありません。";
+/* ---- recipes: real, original, one per country where we have one; otherwise a world recipe ---- */
+function RC(t,i,m){return{t:t,i:i,m:m};}
+var RECIPES={
+ IN:RC("Masala omelette","3 eggs, 1 small onion, 1 green chilli, a handful of coriander, ¼ tsp turmeric, salt, 1 tbsp oil.","Beat the eggs with the chopped onion, chilli, coriander, turmeric and salt. Heat the oil in a pan, pour in the mixture, cook on medium heat until set, fold and serve with toast."),
+ JP:{t:"Onigiri (rice balls)",i:"Warm short-grain rice (about 2 cups cooked), salt, nori sheets, fillings such as pickled plum or flaked salmon.",m:"Wet your hands and salt them, press the warm rice around the filling, shape into a triangle and wrap with nori.",ja:{t:"おにぎり",i:"炊きたての短粒米(約2合分)、塩、焼き海苔、梅干しや焼き鮭などの具。",m:"手を水で濡らして塩をつけ、温かいご飯で具を包み、三角に握る。海苔を巻いて完成。"}},
+ BS:RC("Bahamian Johnny cake","2 cups flour, 1 tbsp baking powder, ¼ cup sugar, ½ tsp salt, 3 tbsp melted butter, ¾ cup milk.","Mix the dry ingredients, stir in the butter and milk to a soft dough, press into a greased pan and bake at 180°C (350°F) for 30 to 35 minutes until golden."),
+ US:RC("Fluffy pancakes","1½ cups flour, 1 tbsp sugar, 2 tsp baking powder, ½ tsp salt, 1¼ cups milk, 1 egg, 3 tbsp melted butter.","Whisk the dry ingredients, mix in the milk, egg and butter without overmixing, then cook ¼-cup scoops on a medium griddle until bubbles form, flip and cook until golden."),
+ GB:RC("Scones","2½ cups flour, 1 tbsp baking powder, 4 tbsp cold butter, 2 tbsp sugar, ¾ cup milk, a pinch of salt.","Rub the butter into the dry ingredients, stir in the milk to a soft dough, pat out 2 cm thick, cut rounds and bake at 220°C (425°F) for 10 to 12 minutes."),
+ FR:RC("Crêpes","1 cup flour, 2 eggs, 1¼ cups milk, 1 tbsp melted butter, a pinch of salt.","Whisk everything into a smooth thin batter, rest it for 30 minutes, then cook a thin layer in a hot buttered pan for about a minute per side."),
+ DE:RC("Spätzle","2 cups flour, 3 eggs, ½ cup milk or water, 1 tsp salt, butter to serve.","Beat into a thick batter, press through a spätzle press or colander into boiling salted water, scoop out when they float and toss in butter."),
+ IT:RC("Spaghetti aglio e olio","200 g spaghetti, 4 garlic cloves, 4 tbsp olive oil, chilli flakes, parsley, salt.","Boil the spaghetti until al dente. Gently cook sliced garlic and chilli in the oil until pale gold, add a ladle of pasta water and the pasta, toss and finish with parsley."),
+ ES:RC("Tortilla española","4 potatoes, 1 onion, 6 eggs, olive oil, salt.","Slowly fry sliced potato and onion in oil until soft, drain and mix with the beaten eggs, cook in a pan until the base sets, flip with a plate and cook the other side."),
+ MX:RC("Guacamole","2 ripe avocados, ½ small onion, 1 tomato, 1 chilli, coriander, juice of 1 lime, salt.","Mash the avocado, stir in the chopped onion, tomato, chilli and coriander, season with lime and salt and serve at once with tortilla chips."),
+ BR:RC("Brigadeiro","1 can (395 g) condensed milk, 3 tbsp cocoa powder, 1 tbsp butter, chocolate sprinkles.","Stir the first three over medium heat until the mixture pulls away from the pan, cool, roll into balls and coat in sprinkles."),
+ CN:RC("Egg fried rice","2 cups cooked cold rice, 3 eggs, 2 spring onions, 1 tbsp soy sauce, 2 tbsp oil, salt.","Scramble the eggs in hot oil, add the rice and stir-fry until hot, season with soy sauce and salt and finish with spring onions."),
+ KR:RC("Gyeran-mari (rolled omelette)","4 eggs, 2 tbsp finely chopped carrot and spring onion, a pinch of salt, oil.","Beat the eggs with the salt and vegetables, cook thin layers in an oiled pan and roll each layer up before adding the next, then slice."),
+ TH:RC("Pad kra pao (basil stir-fry)","250 g minced chicken, 4 garlic cloves, 2 chillies, 1 tbsp soy sauce, 1 tbsp oyster sauce, 1 tsp sugar, 1 cup holy basil leaves, rice and a fried egg to serve.","Pound the garlic and chillies, stir-fry in hot oil, add the chicken until cooked, season with the sauces and sugar, then toss in the basil and serve over rice."),
+ VN:RC("Gỏi cuốn (fresh spring rolls)","Rice paper, cooked prawns, rice vermicelli, lettuce, mint, cucumber, peanut or hoisin sauce.","Soften a sheet of rice paper in water, layer the fillings near one edge, fold in the sides and roll tightly. Serve with the sauce."),
+ ID:RC("Nasi goreng","2 cups cooked cold rice, 2 shallots, 2 garlic cloves, 1 chilli, 2 tbsp kecap manis, 1 egg, oil.","Fry the chopped shallots, garlic and chilli, add the rice and kecap manis and stir-fry until glossy, then top with a fried egg."),
+ PH:RC("Chicken adobo","1 kg chicken pieces, ½ cup soy sauce, ½ cup vinegar, 1 head of garlic, 2 bay leaves, 1 tsp peppercorns.","Simmer everything covered for 35 to 40 minutes until the chicken is tender, then uncover and reduce the sauce a little. Serve with rice."),
+ TR:RC("Menemen","3 eggs, 2 tomatoes, 2 green peppers, 1 tbsp butter, salt, chilli flakes.","Soften the chopped peppers in butter, add the tomatoes until soft, then stir in the eggs and cook gently until just set."),
+ EG:RC("Ful medames","1 can (400 g) fava beans, 1 garlic clove, juice of 1 lemon, 2 tbsp olive oil, cumin, salt, parsley.","Warm the beans with their liquid, mash lightly, stir in the garlic, lemon, oil, cumin and salt and top with parsley."),
+ NG:RC("Jollof rice","2 cups long-grain rice, 4 tomatoes, 2 red peppers, 1 onion, 1 hot chilli, 3 tbsp oil, 1 tbsp tomato paste, stock, thyme, salt.","Blend the tomatoes, peppers, onion and chilli, fry with the paste until thick, add stock and seasoning, stir in washed rice, cover and cook on low heat until tender."),
+ ZA:RC("Chakalaka","1 onion, 2 carrots, 1 green pepper, 1 tin baked beans, 2 tomatoes, 1 tbsp curry powder, 2 tbsp oil.","Fry the onion, add the grated carrot, pepper, tomatoes and curry powder, then stir in the beans and simmer for 15 minutes. Serve with pap or bread."),
+ AU:RC("Anzac biscuits","1 cup oats, 1 cup flour, ¾ cup sugar, ¾ cup desiccated coconut, 125 g butter, 2 tbsp golden syrup, 1 tsp bicarbonate of soda.","Melt the butter with the syrup and stir in the soda dissolved in 2 tbsp boiling water, mix into the dry ingredients, roll into balls and bake at 160°C (320°F) for 15 to 18 minutes."),
+ CA:RC("Poutine","Hot fries, cheese curds, 1 cup beef or chicken gravy.","Pile the hot fries into a bowl, scatter the cheese curds over them and pour over the hot gravy so the curds soften."),
+ AR:RC("Chimichurri","1 cup chopped parsley, 4 garlic cloves, 1 tbsp oregano, ½ cup olive oil, 3 tbsp red wine vinegar, chilli flakes, salt.","Mix everything in a bowl and rest it for 30 minutes. Serve over grilled meat."),
+ PK:RC("Chana chaat","1 can chickpeas, 1 tomato, 1 onion, 1 green chilli, coriander, 1 tsp chaat masala, lemon juice, salt.","Toss the chickpeas with the chopped vegetables and spices, squeeze over lemon and serve cold."),
+ BD:RC("Khichuri","1 cup rice, ½ cup yellow lentils, 1 onion, 1 tsp turmeric, 1 tsp cumin, 1 tbsp ghee, salt, 5 cups water.","Fry the onion in ghee with the spices, add the washed rice and lentils, then the water, and cook, stirring, until soft and porridge-like."),
+ LK:RC("Pol sambol","1 cup grated coconut, 2 shallots, 1 tsp chilli powder, juice of ½ lime, ½ tsp salt.","Mix everything and rub with your fingers until the coconut turns pink. Serve with rice or bread."),
+ NP:RC("Dal","1 cup lentils, 1 tsp turmeric, 1 onion, 2 garlic cloves, 1 tsp cumin seeds, 1 tbsp ghee, salt.","Boil the lentils with turmeric and salt until soft. In ghee, fry the cumin, garlic and onion, pour over the dal and serve with rice.")
+};
+var HUMMUS=RC("Hummus","1 can (400 g) chickpeas, 3 tbsp tahini, 1 garlic clove, juice of 1 lemon, 3 tbsp olive oil, ½ tsp salt, a little ice water.","Blend everything until smooth, adding a spoon of cold water if needed, and serve with olive oil and bread.");
+"SA AE QA KW BH OM JO LB PS SY IQ YE LY DZ MA TN SD".split(" ").forEach(function(c){RECIPES[c]=HUMMUS;});
+var WORLDR=[RC("Red lentil soup","1 cup red lentils, 1 onion, 2 carrots, 2 garlic cloves, 1 tsp cumin, 4 cups water or stock, 1 tbsp oil, lemon, salt.","Soften the chopped onion, carrot and garlic in oil, add the cumin, lentils and stock, simmer for 20 minutes, blend if you like and finish with lemon."),
+ RC("Simple tomato soup","6 ripe tomatoes, 1 onion, 2 garlic cloves, 2 cups stock, 1 tbsp olive oil, salt, basil.","Soften the onion and garlic in oil, add the chopped tomatoes and stock, simmer for 20 minutes, blend and season."),
+ RC("Banana oat pancakes","2 ripe bananas, 2 eggs, ½ cup oats, ½ tsp baking powder, oil.","Mash the bananas, mix in the eggs, oats and baking powder, and cook small spoonfuls in an oiled pan until golden on both sides."),
+ RC("Vegetable omelette","3 eggs, ½ cup chopped vegetables (pepper, onion, tomato), salt, pepper, 1 tbsp oil.","Soften the vegetables in oil, pour in the beaten eggs and cook gently until set, then fold."),
+ RC("Chickpea curry","1 can chickpeas, 1 onion, 2 garlic cloves, 1 tomato, 1 tbsp curry powder, 1 cup coconut milk or water, 1 tbsp oil, salt.","Fry the onion and garlic, add the curry powder and tomato, then the chickpeas and coconut milk and simmer for 15 minutes.")];
+function recipeFor(cc){var R=RECIPES[cc],own=!!R,sum=0,i;if(!R){for(i=0;i<cc.length;i++)sum+=cc.charCodeAt(i);R=WORLDR[(sum+Math.floor(Date.now()/864e5))%WORLDR.length];}
+ var h={en:R.t},ps={en:["Ingredients: "+R.i,"Method: "+R.m]};
+ if(R.ja){h.ja=R.ja.t;ps.ja=["材料:"+R.ja.i,"作り方:"+R.ja.m];}
+ return{id:"rec_"+(own?cc:"world_"+R.t.replace(/[^A-Za-z]/g,"")),sec:"food",sc:cc,ok:1,rv:1,art:"food",a:"World E-Newspaper kitchen (original recipe)",p:"World E-Newspaper",h:h,ps:ps};}
+/* ---- only real stories: no placeholder slots ---- */
+function slotsFor(k,cc){var out=(st.stories||[]).filter(function(s){return s.sec===k&&allowed(s)&&s.date>=cutDay()&&(s.cc==="ALL"||s.cc===cc||s.cc===ed(cc))});
+ out.sort(function(a,b){var ac=(a.cc===cc||a.cc===ed(cc))?0:1,bc=(b.cc===cc||b.cc===ed(cc))?0:1;return ac-bc||(a.date<b.date?1:-1);});
+ out.forEach(function(a){REG[a.id]=a;VIS.push(a)});return out;}
+/* ---- weather: stored entries plus a one-tap lookup ---- */
+function wxLink(cc,q){var n=COUNTRIES[cc].n.en;return'<a href="https://www.google.com/search?q='+encodeURIComponent("weather "+(q?q+" ":"")+n)+'" target="_blank" rel="noopener noreferrer">'+esc("Today’s forecast: "+(q?q+", ":"")+n)+' ↗</a>';}
+function wxList(cc,q){var d=dayAgo(1),l=(st.weather||[]).filter(function(w){return(w.cc===cc||w.cc===ed(cc))&&w.date>=d});q=q.trim().toLowerCase();
+ if(q)l=l.filter(function(w){return((w.city||"")+" "+(w.region||"")).toLowerCase().indexOf(q)>-1});
+ var link='<p class="meta">'+wxLink(cc,q)+'</p>';
+ if(!l.length)return'<p class="meta">'+(q?'No forecast for “'+esc(q)+'” has been added yet.':'No forecast has been added for this country today.')+'</p>'+link;
+ return'<div class="tiles">'+l.map(function(w){return'<div class="tile">'+esc(w.region)+(w.city?' · '+esc(w.city):'')+'<b>'+esc(w.t)+'°C</b><span class="meta">'+esc(w.c)+' · '+esc(w.src)+' · '+esc(w.date)+'</span></div>'}).join("")+'</div>'+link;}
+/* ---- translation: plain-text lines (no JSON), small batches, real error codes ---- */
+function parseLines(text){var o={};String(text||"").split("\n").forEach(function(l){var p=l.split("|||");if(p.length>=3){var id=p[0].trim();if(id)o[id]={h:p[1].trim(),ps:p.slice(2).join("|||").split("¶").map(function(x){return x.trim()}).filter(Boolean)};}});return o;}
+function batchTranslate(list,L,done){cap("sample").then(function(sm){if(!sm){done(false,"nosample");return;}
+ var chunks=[],i,anyOk=false,err="";for(i=0;i<list.length;i+=6)chunks.push(list.slice(i,i+6));
+ var next=function(n){if(n>=chunks.length){tcSave();done(anyOk,err);return;}
+  setStatus("Translating… "+(n+1)+"/"+chunks.length);
+  var lines=chunks[n].map(function(a){var s=srcOf(a);return a.id+"|||"+s.h+"|||"+s.ps.join("¶");}).join("\n");
+  sm("Translate into "+lname(L)+". Each input line has three parts separated by |||: id, headline, paragraphs joined by ¶. Return exactly the same number of lines in the same format, keep each id unchanged, translate the headline and paragraphs, keep numbers, names and links unchanged, and output nothing else.\n"+lines).then(function(r){
+   var p=parseLines(r&&r.text);Object.keys(p).forEach(function(id){TC[id+"|"+L]=p[id];anyOk=true;});
+   if(anyOk&&n<chunks.length-1)render();next(n+1);}).catch(function(e){err=(e&&e.code)||"failed";if(err==="not_granted"||err==="sampling_disabled"||err==="not_declared"||err==="capability_disabled"){tcSave();done(anyOk,err);return;}next(n+1);});};
+ next(0);}).catch(function(){done(false,"failed");});}
+function trMsg(err){if(err==="nosample"||err==="not_granted")return"Translation needs permission for this page to ask Claude. Tap “Allow translation”, then try again.";if(err==="sampling_disabled"||err==="capability_disabled")return"Translation is turned off for this page by its settings or your organization.";if(err==="rate_limited")return"Too many translation requests. Please wait a minute and try again.";return"Translation failed ("+err+"). Please try again.";}
+function trBar(cc){VIS=[];var U=UI[st.lang];return'<div class="noprint" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="tbtn" id="trall">'+(st.trOn?U.orig:U.tr)+' · '+esc(LANGS[st.lang]||st.lang)+'</button><button class="tbtn" id="prt">'+U.prt+'</button><button class="tbtn" id="alw" hidden>Allow translation</button><span id="tst" class="meta" role="status"></span></div>';}
+function translateAll(){if(st.trOn){st.trOn=false;render();return;}
+ var all=VIS.concat([TRIB]),need=all.filter(function(a){return!getText(a,st.lang)}),have=all.length-need.length;st.trOn=true;render();
+ if(!need.length)return;
+ batchTranslate(need,st.lang,function(ok,err){render();if(!ok){if(have===0)st.trOn=false,render();setStatus(trMsg(err));var b=document.getElementById("alw");if(b&&(err==="nosample"||err==="not_granted")){b.hidden=false;b.onclick=function(){cap("permissions").then(function(p){return p&&p.request(["sample"]);}).then(function(){st.trOn=false;translateAll();}).catch(function(){});};}}});}
+
+/* ---- strings ---- */
+UI.en.prt="Download PDF";UI.hi.prt="PDF डाउनलोड करें";UI.ja.prt="PDFを保存";
+UI.en.ing="Ingredients";UI.hi.ing="सामग्री";UI.ja.ing="材料";UI.en.met="Method";UI.hi.met="विधि";UI.ja.met="作り方";
+/* ---- paragraphs, headings and bullet lists ---- */
+function psHTML(ps){var h="",open=false;
+ ps.forEach(function(p){if(p.indexOf("• ")===0){if(!open){h+="<ul>";open=true;}h+="<li>"+esc(p.slice(2))+"</li>";}
+  else{if(open){h+="</ul>";open=false;}h+=p.indexOf("## ")===0?"<h4>"+esc(p.slice(3))+"</h4>":"<p>"+esc(p)+"</p>";}});
+ if(open)h+="</ul>";return h;}
+function splitList(s){return s.replace(/[。.]\s*$/,"").split(/、|,\s+(?![^()]*\))/).map(function(x){return x.trim()}).filter(Boolean);}
+function splitSteps(s){return(s.match(/[^.。]+[.。]?/g)||[s]).map(function(x){return x.trim()}).filter(Boolean);}
+function recipeFor(cc){var R=RECIPES[cc],own=!!R,sum=0,i;if(!R){for(i=0;i<cc.length;i++)sum+=cc.charCodeAt(i);R=WORLDR[(sum+Math.floor(Date.now()/864e5))%WORLDR.length];}
+ var bl=function(a){return a.map(function(x){return"• "+x})};
+ var h={en:R.t},ps={en:["## "+UI.en.ing].concat(bl(splitList(R.i)),["## "+UI.en.met],bl(splitSteps(R.m)))};
+ if(R.ja){h.ja=R.ja.t;ps.ja=["## "+UI.ja.ing].concat(bl(splitList(R.ja.i)),["## "+UI.ja.met],bl(splitSteps(R.ja.m)));}
+ return{id:"rec_"+(own?cc:"world_"+R.t.replace(/[^A-Za-z]/g,"")),sec:"food",sc:cc,ok:1,rv:1,art:"food",a:"World E-Newspaper kitchen (original recipe)",p:"World E-Newspaper",h:h,ps:ps};}
+/* ---- download the shown newspaper as a PDF ---- */
+var JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",H2I="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+function loadJS(u){return new Promise(function(res,rej){var s=document.createElement("script");s.src=u;s.onload=res;s.onerror=function(){rej(new Error("load"))};document.head.appendChild(s);});}
+function trBar(cc){VIS=[];var U=UI[st.lang];return'<div class="noprint" style="margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="tbtn" id="trall">'+(st.trOn?U.orig:U.tr)+' · '+esc(LANGS[st.lang]||st.lang)+'</button><button class="tbtn" id="prt">'+U.prt+'</button><button class="tbtn" id="prt2">Print</button><button class="tbtn" id="alw" hidden>Allow translation</button><span id="tst" class="meta" role="status"></span></div>';}
+function makePDF(){if(!(window.claude&&window.claude.use)){window.print();return;}setStatus("Preparing your PDF…");var theme=document.documentElement.getAttribute("data-theme");
+ var restore=function(){document.body.classList.remove("pdfmode");if(theme)document.documentElement.setAttribute("data-theme",theme);else document.documentElement.removeAttribute("data-theme");};
+ Promise.all([cap("downloads"),loadJS(JSPDF),loadJS(H2I)]).then(function(r){var dl=r[0];
+  if(!dl){setStatus("Saving files is not available in this view. Use your browser’s Print command (Ctrl or Cmd + P) and choose Save as PDF.");return;}
+  var node=document.querySelector(".sheet");if(!node){setStatus("Open the Newspaper page first.");return;}
+  document.documentElement.setAttribute("data-theme","light");document.body.classList.add("pdfmode");
+  var w=node.offsetWidth,h=node.scrollHeight,pr=Math.max(1,Math.min(1.6,Math.sqrt(14e6/(w*h))));
+  return window.htmlToImage.toPng(node,{pixelRatio:pr,backgroundColor:"#ffffff",skipFonts:true,cacheBust:false}).then(function(url){restore();
+   return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error("img"))};im.src=url;});}).then(function(im){
+   var W=im.naturalWidth,H=im.naturalHeight,ph=Math.floor(W*297/210),pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),y=0,first=true;
+   while(y<H){var sh=Math.min(ph,H-y),c=document.createElement("canvas");c.width=W;c.height=sh;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,sh);x.drawImage(im,0,y,W,sh,0,0,W,sh);
+    if(!first)pdf.addPage();first=false;pdf.addImage(c.toDataURL("image/jpeg",0.88),"JPEG",0,0,210,sh*210/W);y+=sh;}
+   var ab=pdf.output("arraybuffer");
+   return dl.save({filename:"newspaper-"+st.country+"-"+new Date().toLocaleDateString("en-CA")+".pdf",data:ab}).then(function(){setStatus("PDF ready.");});});
+ }).catch(function(e){restore();var c=e&&e.code;setStatus(c==="declined"?"Saving was cancelled.":"Could not make the PDF"+(c?" ("+c+")":"")+". Use your browser’s Print command (Ctrl or Cmd + P) and choose Save as PDF.");});}
+/* ---- owner: photo search links and Japanese + Hindi helper ---- */
+function pfBind(){var hv=function(){return encodeURIComponent((document.getElementById("sh")||{value:""}).value.trim()||"news")};
+ var a=document.getElementById("pf1"),b=document.getElementById("pf2");
+ if(a)a.onclick=function(){a.href="https://commons.wikimedia.org/w/index.php?search="+hv()+"&ns6=1";};
+ if(b)b.onclick=function(){b.href="https://unsplash.com/s/photos/"+hv();};
+ var t=document.getElementById("tjh");if(!t)return;
+ t.onclick=function(){var m=document.getElementById("smsg"),h=document.getElementById("sh").value.trim(),s=document.getElementById("sb").value.trim();if(!h||!s){m.textContent="Write the headline and summary first.";return;}
+  m.textContent="Translating…";cap("sample").then(function(sm){if(!sm){m.textContent="Claude is not available here.";return;}
+   return sm("Translate this headline and summary into Japanese and Hindi. Reply with exactly four lines starting JA_H:, JA_B:, HI_H:, HI_B: and nothing else.\nHeadline: "+h+"\nSummary: "+s).then(function(r){var d={};String(r.text||"").split("\n").forEach(function(l){["JA_H","JA_B","HI_H","HI_B"].forEach(function(k){if(l.indexOf(k+":")===0)d[k]=l.slice(k.length+1).trim();});});
+    DRAFT=Object.assign({},DRAFT||{},{ja_h:d.JA_H,ja_b:d.JA_B,hi_h:d.HI_H,hi_b:d.HI_B});m.textContent=(d.JA_H&&d.HI_H)?"Japanese and Hindi versions added. Now publish.":"Could not read the translation. Try again.";});}).catch(function(e){m.textContent="Translation failed ("+((e&&e.code)||"error")+").";});};}
+
+/* ---- games ---- */
+function shuf(a){return a.sort(function(){return Math.random()-.5})}
+function newSudoku(){var g=function(){return shuf([0,1,2]).reduce(function(r,a){return r.concat(shuf([0,1,2]).map(function(b){return a*3+b}))},[])};
+ var R=g(),C=g(),N=shuf([1,2,3,4,5,6,7,8,9]),sol=[],pz=[];
+ for(var r=0;r<9;r++){sol[r]=[];for(var c=0;c<9;c++)sol[r][c]=N[(3*(R[r]%3)+Math.floor(R[r]/3)+C[c])%9];}
+ pz=sol.map(function(x){return x.slice()});shuf([].concat.apply([],sol.map(function(_,r){return sol[r].map(function(_,c){return[r,c]})}))).slice(0,42).forEach(function(p){pz[p[0]][p[1]]=0});
+ st.sudoku={sol:sol,pz:pz};}
+function sudokuHTML(){var s=st.sudoku;return '<table class="sd">'+s.pz.map(function(row,r){return'<tr>'+row.map(function(v,c){return'<td><input inputmode="numeric" maxlength="1" data-r="'+r+'" data-c="'+c+'" value="'+(v||"")+'"'+(v?" readonly":"")+' aria-label="r'+(r+1)+'c'+(c+1)+'"></td>'}).join("")+'</tr>'}).join("")+'</table>';}
+function newMaze(n){n=n||st.mzn||26;st.mzn=n;var w=[],seen=[],i;for(i=0;i<n*n;i++){w.push([1,1,1,1]);seen.push(0);}
+ var stk=[0];seen[0]=1;var D=[[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]];
+ while(stk.length){var cur=stk[stk.length-1],x=cur%n,y=Math.floor(cur/n),nb=shuf(D.slice()).filter(function(d){var nx=x+d[0],ny=y+d[1];return nx>=0&&ny>=0&&nx<n&&ny<n&&!seen[ny*n+nx]});
+  if(!nb.length){stk.pop();continue;}var d=nb[0],nx=x+d[0],ny=y+d[1],j=ny*n+nx;w[cur][d[2]]=0;w[j][d[3]]=0;seen[j]=1;stk.push(j);}
+ st.maze={n:n,w:w,x:0,y:0,won:false,fog:n>=26,vis:{},steps:0};mzSee();}
+function mzSee(){var m=st.maze,dx,dy;for(dx=-3;dx<=3;dx++)for(dy=-3;dy<=3;dy++)if(Math.abs(dx)+Math.abs(dy)<=3)m.vis[(m.x+dx)+","+(m.y+dy)]=1;}
+function mazeHTML(){var m=st.maze,cs=m.n>=30?"1.05rem":m.n>=22?"1.2rem":"1.5rem",h='<div class="mz" style="--cs:'+cs+';grid-template-columns:repeat('+m.n+',var(--cs))">';
+ for(var i=0;i<m.n*m.n;i++){var x=i%m.n,y=Math.floor(i/m.n),w=m.w[i];
+  if(m.fog&&!m.vis[x+","+y]){h+='<div class="fg"></div>';continue;}
+  h+='<div style="border-width:'+w[0]+'px '+w[1]+'px '+w[2]+'px '+w[3]+'px">'+(m.x===x&&m.y===y?"🐱":(x===m.n-1&&y===m.n-1?"🏁":""))+'</div>';}
+ return h+'</div>';}
+function mv(d){var m=st.maze,D=[[0,-1],[1,0],[0,1],[-1,0]];if(!m||m.won||m.w[m.y*m.n+m.x][d])return;m.x+=D[d][0];m.y+=D[d][1];m.steps++;mzSee();m.won=m.x===m.n-1&&m.y===m.n-1;
+ var e=document.getElementById("mzb");if(e)e.innerHTML=mazeHTML();var s=document.getElementById("mzs");if(s)s.textContent=m.won?"You made it in "+m.steps+" steps! 🎉":"Steps: "+m.steps;}
+/* ---- generated crossword ---- */
+var CWW=[["NEWSPAPER","Daily printed publication"],["EDITORIAL","Opinion piece by a paper's own staff"],["HEADLINE","Title above a story"],["JOURNALIST","Reporter of events"],["DEADLINE","Time a story must be filed by"],["BROADSHEET","Large-format newspaper"],["ARCHIVE","Store of past issues"],["HORIZON","Where sky seems to meet land"],["TELESCOPE","Tool for viewing distant stars"],["GLACIER","Slow river of ice"],["VOLCANO","Mountain that erupts"],["MONSOON","Seasonal wind that brings South Asia's rains"],["TSUNAMI","Wave caused by an undersea quake"],["SAHARA","World's largest hot desert"],["EVEREST","Highest mountain above sea level"],["AMAZON","River carrying the most water on Earth"],["PENICILLIN","Antibiotic found by Fleming"],["ORBIT","Path of a planet around the sun"],["ALGORITHM","Step-by-step rules for a computer"],["SUDOKU","Nine-by-nine number puzzle"],["CHESS","Game on sixty-four squares"],["GAMBIT","Opening sacrifice in chess"],["KNIGHT","Piece that moves in an L"],["MONARCH","King or queen"],["BUDGET","Government's yearly spending plan"],["TREATY","Formal pact between nations"],["SENATE","Upper chamber in many parliaments"],["ELECTION","Public vote for leaders"],["INFLATION","General rise in prices"],["DIVIDEND","Profit share paid to owners of stock"],["PLANET","Mars, for one"],["GALAXY","Milky Way, for one"],["ENZYME","Protein that speeds up reactions"],["ATLAS","Book of maps"],["COMPASS","Needle that points north"],["LANTERN","Portable light"]];
+function cwTry(ws){var g={},pl=[];
+ function at(x,y){return g[x+","+y]}
+ function ok(w,x,y,d){var dx=d?0:1,dy=d?1:0,cross=0,i;
+  if(at(x-dx,y-dy)||at(x+dx*w.length,y+dy*w.length))return 0;
+  for(i=0;i<w.length;i++){var cx=x+dx*i,cy=y+dy*i,c=at(cx,cy);
+   if(c){if(c.ch!==w[i]||c.d[d])return 0;cross++;}
+   else if(at(cx+dy,cy+dx)||at(cx-dy,cy-dx))return 0;}
+  return cross>0;}
+ function put(e,x,y,d){var dx=d?0:1,dy=d?1:0;for(var i=0;i<e[0].length;i++){var k=(x+dx*i)+","+(y+dy*i);if(!g[k])g[k]={ch:e[0][i],d:{}};g[k].d[d]=1;}pl.push({a:e[0],c:e[1],x:x,y:y,d:d});}
+ function fits(len,x,y,d){var x0=x,x1=x+(d?0:len-1),y0=y,y1=y+(d?len-1:0);pl.forEach(function(p){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x+(p.d?0:p.a.length-1));y1=Math.max(y1,p.y+(p.d?p.a.length-1:0));});return x1-x0<15&&y1-y0<15;}
+ put(ws[0],0,0,0);
+ ws.slice(1).forEach(function(e){var w=e[0],op=[];
+  pl.forEach(function(p){for(var i=0;i<w.length;i++)for(var j=0;j<p.a.length;j++)if(w[i]===p.a[j]){var d=1-p.d,x=p.d?p.x-i:p.x+j,y=p.d?p.y+j:p.y-i;if(ok(w,x,y,d)&&fits(w.length,x,y,d))op.push([x,y,d]);}});
+  if(op.length){var o=op[Math.floor(Math.random()*op.length)];put(e,o[0],o[1],o[2]);}});
+ return pl;}
+function newCW(){var best=null,t;for(t=0;t<60;t++){var ws=shuf(CWW.slice()).sort(function(a,b){return b[0].length-a[0].length+(Math.random()-.5)*4});var pl=cwTry(ws);
+  var xs=[],ys=[];pl.forEach(function(p){xs.push(p.x,p.x+(p.d?0:p.a.length-1));ys.push(p.y,p.y+(p.d?p.a.length-1:0));});
+  var w=Math.max.apply(0,xs)-Math.min.apply(0,xs)+1,h=Math.max.apply(0,ys)-Math.min.apply(0,ys)+1;
+  if(w<=15&&h<=15&&(!best||pl.length>best.pl.length))best={pl:pl,w:w,h:h,mx:Math.min.apply(0,xs),my:Math.min.apply(0,ys)};}
+ var cells={},starts={},n=0;best.pl.forEach(function(p){p.x-=best.mx;p.y-=best.my;});
+ best.pl.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}).forEach(function(p){var k=p.x+","+p.y;if(!starts[k])starts[k]=++n;p.n=starts[k];});
+ best.pl.forEach(function(p){for(var i=0;i<p.a.length;i++)cells[(p.x+(p.d?0:i))+","+(p.y+(p.d?i:0))]=p.a[i];});
+ best.cells=cells;best.starts=starts;st.cw=best;}
+function cwHTML(){var c=st.cw,h='<div class="cww"><table class="cw">',x,y;
+ for(y=0;y<c.h;y++){h+='<tr>';for(x=0;x<c.w;x++){var k=x+","+y,ch=c.cells[k];h+=ch?'<td>'+(c.starts[k]?'<i>'+c.starts[k]+'</i>':'')+'<input maxlength="1" data-a="'+ch+'" aria-label="r'+(y+1)+'c'+(x+1)+'"></td>':'<td class="x"></td>';}h+='</tr>';}
+ return h+'</table></div>';}
+function cwClues(){var c=st.cw,f=function(d){return c.pl.filter(function(p){return p.d===d}).sort(function(a,b){return a.n-b.n}).map(function(p){return'<div>'+p.n+'. '+esc(p.c)+' ('+p.a.length+')</div>'}).join("")};
+ return'<div class="sans"><p><b>Across</b></p>'+f(0)+'<p><b>Down</b></p>'+f(1)+'</div>';}
+function catSVG(){return'<svg viewBox="0 0 220 150" width="220" role="img" aria-label="A sleepy orange cat"><polygon points="50,40 62,6 88,34" fill="#e8923a"/><polygon points="170,40 158,6 132,34" fill="#e8923a"/><ellipse cx="110" cy="82" rx="68" ry="56" fill="#f0a24b"/><path d="M74 66q10-8 20 0M126 66q10-8 20 0" stroke="#3b2412" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M100 90l10 8 10-8z" fill="#c75a5a"/><path d="M92 106q18 12 36 0" stroke="#3b2412" stroke-width="4" fill="none"/><path d="M96 38v14M110 34v16M124 38v14" stroke="#c9741f" stroke-width="5" stroke-linecap="round"/></svg>';}
+function gamesView(){
+ if(!st.sudoku)newSudoku();if(!st.maze)newMaze();if(!st.cw)newCW();
+ var mo=[[12,"Easy 12×12"],[18,"Medium 18×18"],[26,"Hard 26×26 (fog)"],[34,"Expert 34×34 (fog)"]].map(function(o){return'<option value="'+o[0]+'"'+(o[0]===st.mzn?" selected":"")+'>'+o[1]+'</option>'}).join("");
+ return '<div class="sheet"><h2 class="sh">Sudoku</h2><div class="gm"><div id="sdb">'+sudokuHTML()+'</div><div><button class="go" id="sdc">Check</button> <button class="go" id="sdn">New puzzle</button><p id="sds" class="meta"></p></div></div>'+
+ '<h2 class="sh">Maze</h2><div class="gm"><div class="mzw" id="mzb">'+mazeHTML()+'</div><div class="pad"><label class="meta">Size <select id="mzl">'+mo+'</select></label><div><button data-mv="0">▲</button></div><div><button data-mv="3">◀</button><button data-mv="2">▼</button><button data-mv="1">▶</button></div><p class="meta">Arrow keys also work. On Hard and Expert you only see nearby cells.</p><button class="go" id="mzn">New maze</button><p id="mzs"></p></div></div>'+
+ '<h2 class="sh">Crossword</h2><div class="gm" id="cwb">'+cwHTML()+cwClues()+'</div><p><button class="go" id="cwc">Check</button> <button class="go" id="cwr">Reveal</button> <button class="go" id="cwn">New crossword</button></p>'+
+ '<h2 class="sh">Mood of the day</h2><div class="gm">'+catSVG()+'<p style="align-self:center;font-size:1.2rem">“I would exercise, but the sofa has already started a meeting with me.”<br><span class="meta">Original cartoon, no real characters.</span></p></div></div>';
+}
+function gamesBind(){
+ var q=function(s){return document.querySelectorAll(s)};
+ document.getElementById("sdc").onclick=function(){var ok=true;Array.prototype.forEach.call(q(".sd input:not([readonly])"),function(i){var good=+i.value===st.sudoku.sol[i.dataset.r][i.dataset.c];i.className=i.value?(good?"good":"bad"):"";if(!good)ok=false;});document.getElementById("sds").textContent=ok?"Solved! 🎉":"Keep going. Green is right, red is wrong.";};
+ document.getElementById("sdn").onclick=function(){newSudoku();document.getElementById("sdb").innerHTML=sudokuHTML();};
+ document.getElementById("mzn").onclick=function(){newMaze(st.mzn);document.getElementById("mzb").innerHTML=mazeHTML();document.getElementById("mzs").textContent="";};
+ document.getElementById("mzl").onchange=function(e){newMaze(+e.target.value);document.getElementById("mzb").innerHTML=mazeHTML();document.getElementById("mzs").textContent="";};
+ Array.prototype.forEach.call(q("[data-mv]"),function(b){b.onclick=function(){mv(+b.dataset.mv);};});
+ document.getElementById("cwc").onclick=function(){Array.prototype.forEach.call(q(".cw input"),function(i){i.className=i.value?(i.value.toUpperCase()===i.dataset.a?"good":"bad"):"";});};
+ document.getElementById("cwr").onclick=function(){Array.prototype.forEach.call(q(".cw input"),function(i){i.value=i.dataset.a;i.className="good";});};
+ document.getElementById("cwn").onclick=function(){newCW();document.getElementById("cwb").innerHTML=cwHTML()+cwClues();};
+}
+document.addEventListener("keydown",function(e){if(st.view!=="games"||!st.user)return;if(/INPUT|TEXTAREA/.test((e.target||{}).tagName||""))return;var k={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(k!==undefined){e.preventDefault();mv(k);}});
+/* ---- about / feedback / owner ---- */
+var unsubT=null,unsubF=null;
+function aboutView(){return '<div class="sheet"><h2 class="sh">About us</h2><p>We are an independent digital newspaper that shows each country’s news in its own language and layout. Every story names its author and news company, and nothing is published until it is verified and reviewed by a person.</p><h2 class="sh">What readers say</h2><div id="tst" class="sans">Loading…</div></div>';}
+function aboutBind(){cap("db").then(function(db){var el=document.getElementById("tst");if(!el)return;if(!db){el.textContent="No reader comments yet.";return;}
+ if(unsubT)unsubT();unsubT=db.collection("testimonials").onSnapshot(function(sn){if(!document.getElementById("tst"))return;el=document.getElementById("tst");el.innerHTML=sn.empty?"No reader comments yet.":sn.docs.map(function(d){var x=d.data();return'<div class="q">“'+esc(x.text||"")+'”<br><span class="meta">— '+esc(x.name||"Reader")+(x.rating?" · "+"★".repeat(x.rating):"")+'</span></div>'}).join("");},function(){el.textContent="No reader comments yet.";});});}
+function fbView(){return '<div class="sheet fb"><h2 class="sh">Feedback</h2><p>Tell us what to improve. Only the site owner can read this.</p><label>Rating<select id="fr"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label><label>Your message<textarea id="ft" rows="5" maxlength="1000"></textarea></label><button class="go" id="fs">Send feedback</button><p id="fm" class="meta">'+esc(st.fbmsg)+'</p><p class="meta">Do not include passwords or private details. One message per person; a new one replaces the old.</p></div>';}
+function fbBind(){document.getElementById("fs").onclick=function(){var t=document.getElementById("ft").value.trim(),m=document.getElementById("fm");if(!t){m.textContent="Please write a message.";return;}
+ Promise.all([cap("db"),cap("user")]).then(function(r){var db=r[0],u=r[1];if(!db||!u){m.textContent="Feedback needs the page to be opened while signed in to Claude.";return;}
+  return u.id().then(function(id){if(!id){m.textContent="Could not identify you; sign in and try again.";return;}
+   return db.collection("feedback").doc(id).set({text:t.slice(0,1000),rating:+document.getElementById("fr").value,name:st.user,ts:Date.now()}).then(function(){st.fbmsg="Thank you! Your feedback was sent.";m.textContent=st.fbmsg;document.getElementById("ft").value="";});});}).catch(function(){m.textContent="Could not send right now. Please try later.";});};}
+function adminView(){return '<div class="sheet">'+refreshPanel()+storyForm()+weatherForm()+marketForm()+'<h2 class="sh">Owner panel: feedback</h2><p class="meta">Only you can see this. “Show on About” makes a message public; “Hide” takes it down.</p><div id="fl" class="sans">Loading…</div></div>';}
+function adminBind(){storyBind();wxFormBind();mkFormBind();refreshBind();cap("db").then(function(db){var el=document.getElementById("fl");if(!db){el.textContent="Not available.";return;}
+ if(unsubF)unsubF();unsubF=db.collection("feedback").orderBy("ts","desc").limit(100).onSnapshot(function(sn){el=document.getElementById("fl");if(!el)return;el.innerHTML=sn.empty?"No feedback yet.":sn.docs.map(function(d){var x=d.data();return'<div class="q" data-id="'+esc(d.id)+'">'+esc(x.text||"")+'<br><span class="meta">'+esc(x.name||"")+' · '+"★".repeat(x.rating||0)+'</span><br><button class="tbtn" data-pub="'+esc(d.id)+'">Show on About</button> <button class="tbtn" data-hide="'+esc(d.id)+'">Hide</button> <button class="tbtn" data-del="'+esc(d.id)+'">Delete</button></div>'}).join("");
+  var map={};sn.docs.forEach(function(d){map[d.id]=d.data()});
+  Array.prototype.forEach.call(el.querySelectorAll("button"),function(b){b.onclick=function(){var id=b.dataset.pub||b.dataset.hide||b.dataset.del;
+   if(b.dataset.pub){var x=map[id];db.collection("testimonials").doc(id).set({text:x.text,name:x.name,rating:x.rating});}else if(b.dataset.hide)db.collection("testimonials").doc(id).delete();else{db.collection("testimonials").doc(id).delete();db.collection("feedback").doc(id).delete();}};});},function(){el.textContent="You do not have access.";});});}
+/* ---- shell ---- */
+function authView(){var U=UI[st.lang];return '<div class="card"><h2>World E-Newspaper</h2><label for="nm">'+U.name+'</label><input id="nm" autocomplete="name"><label for="rl">'+U.rl+'</label><select id="rl">'+opts(LANGS,st.lang)+'</select><button class="go" id="go">'+U.go+'</button><div class="policy">'+U.pol+'</div></div>';}
+function bar(){var U=UI[st.lang],n=U.nav,v=st.view,tabs=["paper","games","about","fb"].concat(st.owner?["admin"]:[]);
+ return '<div class="bar"><select id="ct" aria-label="'+U.country+'">'+cOpts()+'</select>'+tabs.map(function(t){return'<button data-v="'+t+'" class="'+(v===t?"on":"")+'">'+n[t]+'</button>'}).join("")+
+  '<span class="sp"></span><button id="th" aria-label="Light or dark mode">'+(isDark()?"☀️ Light":"🌙 Dark")+'</button><select id="rl2" aria-label="'+U.rl+'">'+opts(LANGS,st.lang)+'</select><button id="out">'+U.out+'</button></div>';}
+function footer(){return '<div class="wrap"><div class="policy">'+UI[st.lang].pol+'</div><div class="policy"><b>Copyright.</b> © 2026 World E-Newspaper. All rights reserved. Original text, layout and design belong to the publisher; names, logos and marks of other companies belong to their owners. Stories credit their author and news company, and are used only with permission or under a licence. Do not copy, resell or republish content without written permission. To report an error or request a removal, use the Feedback page. This notice is a template: have a lawyer review it for each country before launch.</div></div>';}
+function render(){var el=document.getElementById("app");applyTheme();document.documentElement.lang=st.lang;document.documentElement.dir=RTLL.indexOf(st.lang)>-1?"rtl":"ltr";ensureUI(st.lang);ensureUI(COUNTRIES[st.country].lang);
+ if(!st.user){el.innerHTML=authView();document.getElementById("rl").onchange=function(e){var n=document.getElementById("nm").value;st.lang=e.target.value;render();document.getElementById("nm").value=n;};
+  document.getElementById("go").onclick=function(){var n=document.getElementById("nm").value.trim();if(!n){document.getElementById("nm").focus();return;}st.lang=document.getElementById("rl").value;st.user=n;save();render();};return;}
+ var v=st.view==="admin"&&!st.owner?"paper":st.view;st.view=v;
+ var body=v==="games"?gamesView():v==="about"?aboutView():v==="fb"?fbView():v==="admin"?adminView():paperView();
+ el.innerHTML=bar()+'<div class="wrap">'+body+'</div>'+footer();
+ document.getElementById("ct").onchange=function(e){st.country=e.target.value;st.trOn=false;save();render();};
+ document.getElementById("rl2").onchange=function(e){st.lang=e.target.value;st.trOn=false;save();render();if(st.view==="paper"&&COUNTRIES[st.country].lang!==st.lang)translateAll();};
+ document.getElementById("th").onclick=function(){st.theme=isDark()?"light":"dark";save();render();};
+ document.getElementById("out").onclick=function(){st.user=null;try{localStorage.removeItem("enews2");}catch(e){}render();};
+ Array.prototype.forEach.call(el.querySelectorAll("[data-v]"),function(b){b.onclick=function(){st.view=b.dataset.v;location.hash=st.view;render();};});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-tr]"),function(b){b.onclick=function(){toggleTr(b.dataset.tr);};});
+ var ta=document.getElementById("trall");if(ta)ta.onclick=translateAll;var pr=document.getElementById("prt");if(pr)pr.onclick=makePDF;var p2=document.getElementById("prt2");if(p2)p2.onclick=function(){setStatus("If no print window opens, use Download PDF.");try{window.print();}catch(e){}};if(v==="paper"){wxBind();ensureEdition();}if(v==="games")gamesBind();if(v==="about")aboutBind();if(v==="fb")fbBind();if(v==="admin")adminBind();}
+/* translation via Claude (needs viewer consent); falls back to hidden result */
+function toggleTr(id){if(st.tr[id]){st.tr[id]=0;render();return;}
+ var a=id==="tb"?TRIB:REG[id],E=COUNTRIES[st.country].lang,L=a.h[E]?E:(a.h.en?"en":Object.keys(a.h)[0]);
+ if(a.h[st.lang]||(id==="tb"?a.t_x&&a.t_x[st.lang]:a["t_"+st.lang])){st.tr[id]=1;render();return;}
+ cap("sample").then(function(sm){if(!sm){alert("Translation is not available here.");return;}
+  var ps=a.ps?(a.ps[L]||a.ps.en):[UI[L].ph],src=[a.h[L]].concat(ps).join("\n");
+  return sm("Translate into "+LANGS[st.lang]+". Keep one line per input line, same order, no extra text.\n"+src).then(function(r){var ln=r.text.trim().split("\n").filter(Boolean);var o={h:ln[0],ps:ln.slice(1)};if(id==="tb"){a.t_x=a.t_x||{};a.t_x[st.lang]=o;}else a["t_"+st.lang]=o;st.tr[id]=1;render();});}).catch(function(){alert("Translation failed. Please try again later.");});}
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(["paper","games","about","fb","admin"].indexOf(h)>-1&&h!==st.view&&st.user){st.view=h;render();}});
+cap("db").then(function(db){if(!db)return;
+ db.collection("stories").orderBy("date","desc").limit(300).onSnapshot(function(sn){st.stories=sn.docs.map(function(d){var x=d.data(),l=String(x.lang||"en"),h={},ps={};h[l]=String(x.h||"");ps[l]=[String(x.b||"")];Object.keys(x.tr||{}).forEach(function(k){var T=x.tr[k];if(T&&T.h){h[k]=String(T.h);ps[k]=[String(T.b||"")];}});Object.keys(x).forEach(function(k){if(k.indexOf("tr_")===0){var T=x[k];if(T&&T.h){var lc=k.slice(3);h[lc]=String(T.h);ps[lc]=[String(T.b||"")];}}});return{id:d.id,sec:x.sec,cc:x.cc,date:String(x.date||""),ok:x.ok===1?1:0,rv:1,a:String(x.a||""),p:String(x.p||""),url:String(x.url||"").indexOf("https://")===0?x.url:"",img:/^[0-9a-f]{32}$/.test(String(x.img||""))?"/_blob/"+x.img:"",ic:String(x.ic||""),art:String(x.art||""),h:h,ps:ps}});
+  if(st.user&&st.view==="paper")render();else stList();},function(){});});
+cap("db").then(function(db){if(!db)return;db.collection("weather").orderBy("date","desc").limit(500).onSnapshot(function(sn){st.weather=sn.docs.map(function(d){var x=d.data();return{cc:x.cc,region:String(x.region||""),city:String(x.city||""),t:Number(x.t),c:String(x.c||""),src:String(x.src||""),date:String(x.date||"")}});
+  var b=document.getElementById("wxbox"),q=document.getElementById("wxq");if(b&&q)b.innerHTML=wxList(st.country,q.value);},function(){});});
+cap("db").then(function(db){if(!db)return;db.collection("markets").orderBy("date","desc").limit(200).onSnapshot(function(sn){st.markets=sn.docs.map(function(d){var x=d.data();return{id:d.id,cc:String(x.cc||"ALL"),name:String(x.name||""),value:x.value,unit:String(x.unit||""),d1:typeof x.d1==="number"?x.d1:null,m1:typeof x.m1==="number"?x.m1:null,src:String(x.src||""),date:String(x.date||"")}});
+  if(st.user&&st.view==="paper"){var a=document.activeElement;if(!(a&&a.id==="wxq"))render();}},function(){});});
+cap("user").then(function(u){return u?u.isOwner():false}).then(function(o){if(o===true){st.owner=true;if(st.user)render();}}).catch(function(){});
+/* ===== STANDALONE MODE: runs on your own hosting (no Claude database) ===== */
+var STATIC=!(window.claude&&window.claude.use);
+var SITE={feedbackEmail:"your-email@example.com"};
+if(STATIC){
+ trMsg=function(){return"Live translation is not set up on this site. Every story already includes English, Japanese and Hindi.";};
+ fbView=function(){return'<div class="sheet fb"><h2 class="sh">Feedback</h2><p>We would love to hear from you.</p><p><a href="mailto:'+esc(SITE.feedbackEmail)+'?subject=Newspaper%20feedback">Email your feedback</a></p></div>';};
+ fbBind=function(){};
+ var mapStory=function(x,id){var l=String(x.lang||"en"),h={},ps={};h[l]=String(x.h||"");ps[l]=[String(x.b||"")];
+  Object.keys(x.tr||{}).forEach(function(k){var T=x.tr[k];if(T&&T.h){h[k]=String(T.h);ps[k]=[String(T.b||"")];}});
+  Object.keys(x).forEach(function(k){if(k.indexOf("tr_")===0){var T=x[k];if(T&&T.h){var lc=k.slice(3);h[lc]=String(T.h);ps[lc]=[String(T.b||"")];}}});
+  var im=String(x.img||"");
+  return{id:id,sec:x.sec,cc:x.cc,date:String(x.date||""),ok:x.ok===1?1:0,rv:1,a:String(x.a||""),p:String(x.p||""),url:String(x.url||"").indexOf("https://")===0?x.url:"",img:im.indexOf("images/")===0?im:"",ic:String(x.ic||""),art:String(x.art||""),auto:x.auto===1,h:h,ps:ps};};
+ var get=function(n){return fetch("data/"+n+".json").then(function(r){return r.ok?r.json():[]}).catch(function(){return[]});};
+ get("stories").then(function(a){st.stories=a.map(function(x){return mapStory(x,x.id)});if(st.user&&st.view==="paper")render();});
+ get("markets").then(function(a){st.markets=a.map(function(x){return{id:x.id,cc:String(x.cc||"ALL"),name:String(x.name||""),value:x.value,unit:String(x.unit||""),d1:typeof x.d1==="number"?x.d1:null,m1:typeof x.m1==="number"?x.m1:null,src:String(x.src||""),date:String(x.date||"")}});if(st.user&&st.view==="paper")render();});
+ get("weather").then(function(a){st.weather=a.map(function(x){return{cc:x.cc,region:String(x.region||""),city:String(x.city||""),t:Number(x.t),c:String(x.c||""),src:String(x.src||""),date:String(x.date||"")}});if(st.user&&st.view==="paper")render();});
+}
+
+render();
+</script>
+</body>
+</html>
