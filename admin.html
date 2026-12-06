@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Owner panel</title>
+<style>
+:root{--bg:#f2f1ec;--paper:#fff;--ink:#1c1c1c;--mute:#666;--rule:#cfcdc4;--red:#b3201f;--ok:#1d7a3a}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--paper:#1e1e1c;--ink:#ecebe5;--mute:#a3a29b;--rule:#3a3a36;--red:#ef6a68;--ok:#5fd18a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px}h1{font-size:1.3rem;margin:.2rem 0 .6rem}h2{font-size:1.05rem;margin:1.4rem 0 .4rem;border-bottom:1px solid var(--rule);padding-bottom:3px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:12px;margin:10px 0}
+label{display:block;margin:8px 0 3px;font-size:.9rem}input,select,textarea{width:100%;padding:8px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+button{padding:8px 14px;border:0;border-radius:4px;background:var(--ink);color:var(--paper);font:inherit;cursor:pointer;margin:4px 4px 4px 0}button.s{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:4px 10px;font-size:.85rem}
+.m{color:var(--mute);font-size:.85rem}.draft{border-left:4px solid var(--red)}.live{border-left:4px solid var(--ok)}.bar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--rule)}
+.tag{display:inline-block;border:1px solid var(--mute);padding:0 6px;font-size:.75rem;margin-right:6px}
+</style>
+</head>
+<body><div class="wrap" id="app"></div>
+<script>
+/* Owner panel for the Render/GitHub version. It edits data/*.json by committing to your GitHub repository.
+   The GitHub token is stored in this browser only, encrypted with your passphrase. */
+var CFG_KEY="adm_cfg_v1",IDLE=15*60*1000,SEC="tech sports movies gov health fin sci wx food".split(" ");
+var S={cfg:null,token:null,at:0,files:{},dirty:{},msg:""};
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function $(i){return document.getElementById(i)}
+function b2h(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+function h2b(h){var a=new Uint8Array(h.length/2),i;for(i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+function utf8b64(s){var by=new TextEncoder().encode(s),bin="",i;for(i=0;i<by.length;i++)bin+=String.fromCharCode(by[i]);return btoa(bin)}
+function b64utf8(b){var bin=atob(String(b).replace(/\s/g,"")),by=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)}
+function key(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:h2b(salt),iterations:200000},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+function seal(token,pw){var salt=b2h(crypto.getRandomValues(new Uint8Array(16))),iv=b2h(crypto.getRandomValues(new Uint8Array(12)));
+ return key(pw,salt).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:h2b(iv)},k,new TextEncoder().encode(token))}).then(function(c){return{salt:salt,iv:iv,data:b2h(c)}})}
+function unseal(box,pw){return key(pw,box.salt).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:h2b(box.iv)},k,h2b(box.data))}).then(function(p){return new TextDecoder().decode(p)})}
+function loadCfg(){try{S.cfg=JSON.parse(localStorage.getItem(CFG_KEY)||"null")}catch(e){S.cfg=null}}
+function unlocked(){return S.token&&Date.now()-S.at<IDLE}
+function touch(){if(S.token)S.at=Date.now()}
+function gh(path,opt){opt=opt||{};return fetch("https://api.github.com/repos/"+S.cfg.repo+path,{method:opt.method||"GET",headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok){var e=new Error((j&&j.message)||("HTTP "+r.status));e.status=r.status;throw e}return j||{}})})}
+function loadFile(n){return gh("/contents/data/"+n+".json?ref="+encodeURIComponent(S.cfg.branch)).then(function(j){S.files[n]={sha:j.sha,data:JSON.parse(b64utf8(j.content)||"[]")}}).catch(function(e){if(e.status===404){S.files[n]={sha:null,data:[]};return}throw e})}
+function saveFile(n,msg){var f=S.files[n];return gh("/contents/data/"+n+".json",{method:"PUT",body:{message:msg,content:utf8b64(JSON.stringify(f.data,null,1)),branch:S.cfg.branch,sha:f.sha||undefined}}).then(function(j){f.sha=j.content.sha;S.dirty[n]=false})}
+function say(t){S.msg=t;var e=$("msg");if(e)e.textContent=t}
+/* ---------- screens ---------- */
+function setupView(){return'<h1>Owner panel: first-time setup</h1><div class="card"><p class="m">This page edits your newspaper by committing to your GitHub repository. Create a <b>fine-grained personal access token</b> in GitHub (Settings > Developer settings > Personal access tokens) limited to <b>this one repository</b>, with <b>Contents: read and write</b> and <b>Actions: read and write</b>. Paste it only here. Never send it to anyone, including Claude.</p>'+
+ '<label>Repository (owner/name)<input id="repo" placeholder="yourname/e-newspaper-site"></label><label>Branch<input id="branch" value="main"></label><label>GitHub token<input id="tok" type="password" autocomplete="off"></label><label>Choose a passphrase (10+ characters). It locks the token in this browser.<input id="pw" type="password" autocomplete="new-password"></label><label>Repeat passphrase<input id="pw2" type="password" autocomplete="new-password"></label><button id="save">Save and unlock</button><p class="m" id="msg"></p></div>'}
+function lockView(){return'<h1>Owner panel</h1><div class="card"><p class="m">Repository: '+esc(S.cfg.repo)+'</p><label>Passphrase<input id="pw" type="password" autocomplete="current-password"></label><button id="unlock">Unlock</button> <button class="s" id="reset">Remove saved token</button><p class="m" id="msg">'+esc(S.msg)+'</p></div>'}
+function storyCard(s,i){var live=s.ok===1;return'<div class="card '+(live?"live":"draft")+'" data-i="'+i+'"><span class="tag">'+(live?"LIVE":"DRAFT")+'</span><span class="tag">'+esc(s.cc)+' · '+esc(s.sec)+'</span><span class="m">'+esc(s.date)+' · '+esc(s.p)+(s.auto?" · auto-summary":"")+'</span>'+
+ '<label>Headline<input data-f="h" value="'+esc(s.h)+'"></label><label>Summary<textarea rows="3" data-f="b">'+esc(s.b)+'</textarea></label>'+(s.url?'<p class="m"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">Open the original to check it</a></p>':"")+
+ '<button class="s" data-a="'+(live?"hide":"pub")+'">'+(live?"Unpublish":"Publish")+'</button><button class="s" data-a="del">Delete</button></div>'}
+function sel(id,opts){return'<select id="'+id+'">'+opts.map(function(o){return'<option>'+o+'</option>'}).join("")+'</select>'}
+function mainView(){var st=S.files.stories.data,drafts=0;st.forEach(function(s){if(s.ok!==1)drafts++});
+ var order=st.map(function(s,i){return i}).sort(function(a,b){var x=st[a],y=st[b];return(x.ok===1)-(y.ok===1)||(x.date<y.date?1:-1)});
+ var today=new Date().toLocaleDateString("en-CA");
+ return'<div class="bar"><b>Owner panel</b> · '+esc(S.cfg.repo)+' <button class="s" id="lock">Lock</button> <button class="s" id="commit">Save changes to GitHub</button> <button class="s" id="run">Run daily news now</button> <span class="m" id="msg">'+esc(S.msg)+'</span></div>'+
+ '<h2>Stories ('+drafts+' drafts waiting)</h2><p class="m">Change what you need, press Publish or Delete, then "Save changes to GitHub". The site updates a few minutes later.</p>'+order.map(function(i){return storyCard(st[i],i)}).join("")+
+ '<h2>Add a story</h2><div class="card"><label>Date<input id="n_date" value="'+today+'"></label><label>Country code (ALL or IN, JP, US ...)<input id="n_cc" value="ALL"></label><label>Section</label>'+sel("n_sec",SEC)+'<label>Headline<input id="n_h"></label><label>Summary in your own words<textarea id="n_b" rows="3"></textarea></label><label>Author<input id="n_a" placeholder="no byline listed"></label><label>News company<input id="n_p"></label><label>Link to the original (https)<input id="n_url"></label><label>Japanese headline (optional)<input id="n_jh"></label><label>Japanese summary (optional)<textarea id="n_jb" rows="2"></textarea></label><label>Hindi headline (optional)<input id="n_hh"></label><label>Hindi summary (optional)<textarea id="n_hb" rows="2"></textarea></label><button id="addstory">Add story</button></div>'+
+ '<h2>Add weather (°C)</h2><div class="card"><label>Date<input id="w_date" value="'+today+'"></label><label>Country code<input id="w_cc"></label><label>State or region<input id="w_r"></label><label>City (optional)<input id="w_c"></label><label>Temperature °C<input id="w_t" type="number" step="0.1"></label><label>Conditions<input id="w_o"></label><label>Source<input id="w_s"></label><button id="addw">Add weather</button></div>'+
+ '<h2>Add market data</h2><div class="card"><label>Date<input id="m_date" value="'+today+'"></label><label>Country code (ALL, IN, JP ...)<input id="m_cc" value="ALL"></label><label>Name<input id="m_n"></label><label>Value<input id="m_v" type="number" step="any"></label><label>Daily change %<input id="m_d" type="number" step="any"></label><label>Monthly change %<input id="m_m" type="number" step="any"></label><label>Source<input id="m_s"></label><button id="addm">Add market data</button></div>'}
+function render(){var a=$("app");if(!S.cfg){a.innerHTML=setupView();bindSetup();return}if(!unlocked()){S.token=null;a.innerHTML=lockView();bindLock();return}a.innerHTML=mainView();bindMain()}
+/* ---------- actions ---------- */
+function bindSetup(){$("save").onclick=function(){var repo=$("repo").value.trim(),br=$("branch").value.trim()||"main",tok=$("tok").value.trim(),pw=$("pw").value;
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){say("Repository must look like yourname/repo-name.");return}if(tok.length<20){say("Paste your GitHub token.");return}if(pw.length<10||pw!==$("pw2").value){say("Passphrase: 10+ characters, both boxes the same.");return}
+ say("Saving…");seal(tok,pw).then(function(box){S.cfg={repo:repo,branch:br,box:box};localStorage.setItem(CFG_KEY,JSON.stringify(S.cfg));S.token=tok;S.at=Date.now();return start()}).catch(function(){say("Could not save.")})}}
+function bindLock(){var go=function(){say("Checking…");unseal(S.cfg.box,$("pw").value).then(function(t){S.token=t;S.at=Date.now();return start()}).catch(function(){say("Wrong passphrase.");render();say("Wrong passphrase.")})};
+ $("unlock").onclick=go;$("pw").onkeydown=function(e){if(e.key==="Enter")go()};$("reset").onclick=function(){if(confirm("Remove the saved token from this browser?")){localStorage.removeItem(CFG_KEY);S.cfg=null;S.token=null;render()}}}
+function start(){return Promise.all([loadFile("stories"),loadFile("weather"),loadFile("markets")]).then(function(){S.msg="Loaded.";render()}).catch(function(e){S.token=null;S.msg="Could not load from GitHub: "+e.message+". Check the repository name, branch and token permissions.";render()})}
+function commitAll(){var names=["stories","weather","markets"].filter(function(n){return S.dirty[n]});if(!names.length){say("Nothing to save.");return}say("Saving to GitHub…");
+ names.reduce(function(p,n){return p.then(function(){return saveFile(n,"Owner panel: update "+n)})},Promise.resolve()).then(function(){say("Saved. The site will update in a few minutes.")}).catch(function(e){say("Could not save: "+e.message+(e.status===409||e.status===422?" The file changed on GitHub (maybe the daily job ran). Lock, unlock and try again.":""))})}
+function bindMain(){touch();
+ $("lock").onclick=function(){S.token=null;S.files={};S.msg="";render()};$("commit").onclick=commitAll;
+ $("run").onclick=function(){say("Starting the daily job…");gh("/actions/workflows/daily-news.yml/dispatches",{method:"POST",body:{ref:S.cfg.branch}}).then(function(){say("Started. Check GitHub's Actions tab; reload this page in a few minutes.")}).catch(function(e){say("Could not start: "+e.message)})};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-i]"),function(c){var i=+c.getAttribute("data-i"),s=S.files.stories.data[i];
+  Array.prototype.forEach.call(c.querySelectorAll("[data-f]"),function(el){el.oninput=function(){s[el.getAttribute("data-f")]=el.value;S.dirty.stories=true;say("Unsaved changes.")}});
+  Array.prototype.forEach.call(c.querySelectorAll("[data-a]"),function(b){b.onclick=function(){var a=b.getAttribute("data-a");if(a==="pub")s.ok=1;if(a==="hide")s.ok=0;if(a==="del"){if(!confirm("Delete this story?"))return;S.files.stories.data.splice(i,1)}S.dirty.stories=true;S.msg="Unsaved changes.";render()}})});
+ $("addstory").onclick=function(){var v=function(i){return $(i).value.trim()},h=v("n_h"),b=v("n_b"),u=v("n_url");
+  if(!h||b.length<20||!v("n_p")||v("n_date").length!==10){say("Fill date, headline, summary (20+ characters) and news company.");return}if(u&&u.indexOf("https://")!==0){say("Link must start with https://");return}
+  var s={date:v("n_date"),cc:v("n_cc").toUpperCase()||"ALL",sec:v("n_sec"),lang:"en",h:h,b:b,a:v("n_a")||"no byline listed",p:v("n_p"),url:u,ok:1};
+  if(v("n_jh"))s.tr={ja:{h:v("n_jh"),b:v("n_jb")}};if(v("n_hh"))s.tr_hi={h:v("n_hh"),b:v("n_hb")};
+  s.id=s.date+"-"+h.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,36);S.files.stories.data.push(s);S.dirty.stories=true;S.msg="Story added. Press Save changes to GitHub.";render()};
+ $("addw").onclick=function(){var v=function(i){return $(i).value.trim()},t=parseFloat(v("w_t"));if(!v("w_cc")||!v("w_r")||isNaN(t)||!v("w_o")||!v("w_s")){say("Fill country, region, temperature, conditions and source.");return}
+  S.files.weather.data.push({cc:v("w_cc").toUpperCase(),region:v("w_r"),city:v("w_c"),t:t,c:v("w_o"),src:v("w_s"),date:v("w_date")});S.dirty.weather=true;S.msg="Weather added. Press Save changes to GitHub.";render()};
+ $("addm").onclick=function(){var v=function(i){return $(i).value.trim()},x=parseFloat(v("m_v"));if(!v("m_n")||isNaN(x)||!v("m_s")){say("Fill name, value and source.");return}
+  var o={cc:v("m_cc").toUpperCase()||"ALL",name:v("m_n"),value:x,unit:"",src:v("m_s"),date:v("m_date")};if(v("m_d")!=="")o.d1=parseFloat(v("m_d"));if(v("m_m")!=="")o.m1=parseFloat(v("m_m"));
+  o.id=o.cc.toLowerCase()+"-"+o.name.toLowerCase().replace(/[^a-z0-9]+/g,"-");S.files.markets.data.push(o);S.dirty.markets=true;S.msg="Market data added. Press Save changes to GitHub.";render()}}
+document.addEventListener("click",touch);document.addEventListener("keydown",touch);
+setInterval(function(){if(S.token&&!unlocked()){S.token=null;S.files={};S.msg="Locked after 15 minutes of inactivity.";render()}},30000);
+window.addEventListener("beforeunload",function(e){if(S.dirty.stories||S.dirty.weather||S.dirty.markets){e.preventDefault();e.returnValue=""}});
+loadCfg();render();
+</script></body></html>

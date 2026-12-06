@@ -56,8 +56,20 @@ Set up (one time):
 Safety built in: a story is kept only if it has an https link whose website appears among the pages the search really found, a real source name and a summary. Stories are tagged "Auto-summary", link to the original, and are removed after 14 days. This lowers the risk of invented news; it does not remove it. Read what you approve. If a search returns too few results, you get fewer stories, never made-up ones.
 GitHub may switch off scheduled jobs in repositories with no activity for a long time; if the news stops, open the Actions tab and re-enable it.
 
+## 3c. Owner panel (admin.html)
+Open `/admin.html` on your own website. Nothing links to it, and it does nothing without your token and passphrase.
+It lets you publish or delete the drafts Grok wrote, edit headlines and summaries, add stories, weather and market numbers, and press "Run daily news now". Everything you change is saved by committing to your GitHub repository; Render then redeploys the site.
+
+One-time setup:
+1. In GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+2. Repository access: "Only select repositories", choose this repository. Permissions: Contents = Read and write, Actions = Read and write. GitHub may require an expiry date; note it and make a new token then.
+3. Copy the token, open `/admin.html`, enter `yourname/repo-name`, the branch (`main`), the token, and a passphrase of 10+ characters.
+The token is encrypted with your passphrase and kept only in that browser. Use the "Lock" button, or it locks itself after 15 minutes. Never send the token or passphrase to anyone. If the token leaks, delete it in GitHub straight away.
+If the passphrase is forgotten, press "Remove saved token", then repeat the setup with the same or a new token.
+Limit: this is a convenience lock on one browser. The real protection is that only a person with a valid token can change your repository.
+
 ## 4. Things that work differently from the version inside Claude
-- **No owner panel and no saved feedback.** The Feedback page shows an email link. Change `feedbackEmail` near the end of `index.html`.
+- **Owner panel:** open `admin.html` on your site (for example https://your-site.onrender.com/admin.html). See section 3c. **Feedback is not saved:** The Feedback page shows an email link. Change `feedbackEmail` near the end of `index.html`.
 - **No live translation.** Stories show in their pre-written languages (English, Japanese, Hindi). To translate live you need a small server that calls the Claude API. Never put an API key inside `index.html`; anyone could read it.
 - **Photos:** save a photo in `images/` and set `"img":"images/name.jpg"` plus `"ic":"Photographer name"` in the story.
 - **PDF:** the "Download PDF" button opens the browser's print window; choose "Save as PDF".
