@@ -127,7 +127,7 @@ var RTLL=["ar","he","fa","ur","ps"],DNC={};
 function nmOf(cc,l){var v;try{DNC[l]=DNC[l]||new Intl.DisplayNames([l],{type:"region"});v=DNC[l].of(cc);if(v&&v!==cc)return v;}catch(e){}try{DNC.en=DNC.en||new Intl.DisplayNames(["en"],{type:"region"});return DNC.en.of(cc)||cc;}catch(e){return cc;}}
 CODES.forEach(function(cc){var C=COUNTRIES[cc];C.lang=EDMAP[cc]||"en";C.n=new Proxy({},{get:function(t,l){if(typeof l!=="string")return;return nmOf(cc,l);}});});
 COUNTRIES.IN.lang="en";COUNTRIES.JP.lang="ja";
-function cutDay(){return new Date(Date.now()-3*864e5).toLocaleDateString("en-CA");}
+function cutDay(){return new Date(Date.now()-7*864e5).toLocaleDateString("en-CA");}
 function cOpts(){return Object.keys(COUNTRIES).sort(function(a,b){return COUNTRIES[a].n[st.lang].localeCompare(COUNTRIES[b].n[st.lang],st.lang)}).map(function(k){return'<option value="'+k+'"'+(k===st.country?" selected":"")+'>'+esc(COUNTRIES[k].n[st.lang])+'</option>'}).join("");}
 /* Real stories for this country/section first; otherwise labelled placeholders (world slot + country slot + parent slot). */
 function slotsFor(k,cc){var real=(st.stories||[]).filter(function(s){return s.sec===k&&allowed(s)&&s.date>=cutDay()&&(s.cc==="ALL"||s.cc===cc||s.cc===ed(cc))});
